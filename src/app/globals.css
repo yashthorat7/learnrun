@@ -13,4 +13,16 @@
 body {
   background: var(--background);
   color: var(--foreground);
+  user-select: none;
+}
+
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: url("https://www.transparenttextures.com/patterns/paper-2.png");
+  opacity: 0.5;
+  filter: brightness(1.1);
+  pointer-events: none;
 }
