@@ -29,7 +29,7 @@
     ".next/types/**/*.ts",
     ".next/dev/types/**/*.ts",
     "**/*.mts",
-    ".agents/page.tsx"
+    "src/app/explore/page.tsx"
   ],
   "exclude": ["node_modules"]
 }
