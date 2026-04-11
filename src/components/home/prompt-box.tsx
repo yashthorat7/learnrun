@@ -26,21 +26,15 @@ export function PromptBox({ onSubmit, isLoading }: PromptBoxProps) {
           <Tooltip content={isPublic ? "Public" : "Private"}>
             <button
               onClick={() => setIsPublic(!isPublic)}
-              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-neutral-200 hover:bg-neutral-100 hover:text-neutral-900 transition-colors"
-            >
-              {isPublic ? (
-                <Globe size={18} strokeWidth={1.5} />
-              ) : (
-                <Lock size={18} strokeWidth={1.5} />
-              )}
+              className="flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-neutral-200 transition-colors hover:bg-neutral-100 hover:text-neutral-900">
+              {isPublic ? <Globe size={18} strokeWidth={1.5} /> : <Lock size={18} strokeWidth={1.5} />}
             </button>
           </Tooltip>
         </div>
         <button
           onClick={onSubmit}
           disabled={isLoading}
-          className={`flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-medium transition-colors ${isLoading ? "cursor-not-allowed bg-neutral-100 text-neutral-400" : "bg-neutral-900 text-white hover:bg-neutral-800"}`}
-        >
+          className={`flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-medium transition-colors ${isLoading ? "cursor-not-allowed bg-neutral-100 text-neutral-400" : "bg-neutral-900 text-white hover:bg-neutral-800"}`}>
           {isLoading ? "Generating..." : "Generate"}
         </button>
       </div>
