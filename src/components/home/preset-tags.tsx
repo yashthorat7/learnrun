@@ -6,7 +6,7 @@ export function PresetTags() {
       {presets.map((p) => (
         <button
           key={p}
-          className="rounded-full border border-neutral-200 bg-white/60 px-4 py-2 text-sm text-neutral-500 hover:text-neutral-900">
+          className="cursor-pointer rounded-full border border-neutral-200 bg-white/60 px-4 py-2 text-sm text-neutral-500 hover:text-neutral-900">
           {p}
         </button>
       ))}
