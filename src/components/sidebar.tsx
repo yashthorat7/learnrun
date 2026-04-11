@@ -27,7 +27,7 @@ const Item = ({
 }) => (
   <Link
     href={href}
-    className={`group flex h-10 items-center gap-3 rounded-xl px-[13px] hover:bg-neutral-100 ${active ? "border border-neutral-200 bg-neutral-50 text-neutral-900" : "text-neutral-500"}`}>
+    className={`group flex h-10 items-center gap-3 rounded-xl px-[11px] hover:bg-neutral-100 ${active ? "border border-neutral-200 bg-neutral-50 text-neutral-900" : "text-neutral-500"}`}>
     <Icon size={18} strokeWidth={1.5} className="shrink-0" />
     <span
       className={`text-[13px] font-medium whitespace-nowrap transition-opacity ${show ? "opacity-100" : "opacity-0"}`}>
@@ -45,7 +45,7 @@ export function Sidebar() {
       onMouseEnter={() => setOpen(true)}
       onMouseLeave={() => setOpen(false)}
       className={`absolute inset-y-3 left-3 z-40 flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white transition-all duration-300 ${open ? "w-48" : "w-[60px]"}`}>
-      <Link href="/" className="group flex h-14 shrink-0 items-center gap-3 px-[21px]">
+      <Link href="/" className="group flex h-14 shrink-0 items-center gap-3 px-[19px]">
         <Zap size={18} strokeWidth={1.5} className="shrink-0 text-neutral-900" />
         <span
           className={`text-sm font-bold whitespace-nowrap text-neutral-500 transition-all group-hover:text-neutral-900 ${open ? "opacity-100" : "opacity-0"}`}>
@@ -69,7 +69,7 @@ export function Sidebar() {
       <div className="mb-2 px-2">
         <Link
           href="/profile"
-          className="flex h-12 items-center gap-3 overflow-hidden rounded-xl px-[10px] text-neutral-500 hover:bg-neutral-100">
+          className="flex h-12 items-center gap-3 overflow-hidden rounded-xl px-[5px] text-neutral-500 hover:bg-neutral-100">
           <div className="flex h-8 w-8 shrink-0 items-center justify-center overflow-hidden rounded-full border border-neutral-200 bg-neutral-50">
             <User size={16} strokeWidth={1.5} />
           </div>
