@@ -16,7 +16,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className={`${mulish.className} h-full antialiased`}>
         <div className="relative flex h-screen w-screen bg-neutral-100 p-3">
           <Sidebar />
-          <main className="relative ml-[72px] flex flex-1 flex-col overflow-hidden rounded-2xl">{children}</main>
+          <main className="scrollbar-hide relative ml-16 flex flex-1 flex-col overflow-y-auto rounded-2xl md:ml-[72px]">
+            {children}
+          </main>
         </div>
       </body>
     </html>
