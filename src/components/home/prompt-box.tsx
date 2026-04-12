@@ -3,15 +3,24 @@ import { Paperclip, Globe, Lock } from "lucide-react";
 import { Tooltip } from "@/components/tooltip";
 
 interface PromptBoxProps {
-  onSubmit: () => void;
+  onSubmit: (prompt: string, isPublic: boolean) => void;
   isLoading?: boolean;
 }
 
 export function PromptBox({ onSubmit, isLoading }: PromptBoxProps) {
+  const [text, setText] = useState("");
   const [isPublic, setIsPublic] = useState(true);
+
+  const handleSubmit = () => {
+    if (!text.trim()) return;
+    onSubmit(text.trim(), isPublic);
+  };
+
   return (
-    <div className="mt-10 flex w-full max-w-4xl flex-col gap-4 rounded-4xl border border-neutral-200 bg-white p-4">
+    <div className="mt-10 flex w-full max-w-4xl flex-col gap-4 rounded-2xl border border-neutral-200 bg-white p-4">
       <textarea
+        value={text}
+        onChange={(e) => setText(e.target.value)}
         placeholder="What do you want to learn today?"
         rows={3}
         className="w-full resize-none bg-transparent px-2 text-lg outline-none placeholder:text-neutral-400"
@@ -32,9 +41,13 @@ export function PromptBox({ onSubmit, isLoading }: PromptBoxProps) {
           </Tooltip>
         </div>
         <button
-          onClick={onSubmit}
-          disabled={isLoading}
-          className={`flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-medium transition-colors ${isLoading ? "cursor-not-allowed bg-neutral-100 text-neutral-400" : "bg-neutral-900 text-white hover:bg-neutral-800"}`}>
+          onClick={handleSubmit}
+          disabled={isLoading || !text.trim()}
+          className={`flex h-10 cursor-pointer items-center justify-center rounded-full px-5 text-sm font-medium transition-colors ${
+            isLoading || !text.trim()
+              ? "cursor-not-allowed bg-neutral-100 text-neutral-400"
+              : "bg-neutral-900 text-white hover:bg-neutral-800"
+          }`}>
           {isLoading ? "Generating..." : "Generate"}
         </button>
       </div>

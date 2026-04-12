@@ -1,3 +1,5 @@
+"use client";
+
 import { ProfileCard } from "@/components/profile/profile-card";
 import { StatBox } from "@/components/profile/stats-widgets";
 import { BadgesWidget } from "@/components/profile/badges-widget";
@@ -8,8 +10,8 @@ import { statsData } from "@/data/profile";
 
 export default function ProfilePage() {
   return (
-    <div className="mx-auto w-full max-w-[1400px] p-2 pb-20 md:p-4">
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4 lg:grid-cols-12">
+    <div className="mx-auto w-full max-w-[1400px] p-4 pb-20">
+      <div className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-12">
         <div className="lg:col-span-4">
           <ProfileCard />
         </div>

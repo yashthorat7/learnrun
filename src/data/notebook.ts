@@ -1,23 +1,18 @@
-import { Car, Sword, Puzzle, Ghost, Brain, Trophy, Mountain, LucideIcon } from "lucide-react";
+import { Car, Sword, Puzzle, Ghost, Brain, Trophy, Mountain } from "lucide-react";
+import { GameDefinition, Topic } from "@/lib/types";
 
-export const rings = [0, 1, 2];
+export const BINDER_RINGS = [0, 1, 2];
 
-export const topics = [
-  "Introduction to the Concept",
-  "Fundamental Principles",
-  "Advanced Implementation",
-  "Real-world Case Studies",
-  "Practical Exercise",
-  "Final Assessment Review",
+export const DEFAULT_TOPICS: Topic[] = [
+  { title: "Introduction to the Concept", subtopics: ["What it is", "Why it matters", "Historical context"] },
+  { title: "Fundamental Principles", subtopics: ["Core theory", "Key terminology", "Basic frameworks"] },
+  { title: "Advanced Implementation", subtopics: ["Best practices", "Common patterns", "Edge cases"] },
+  { title: "Real-world Case Studies", subtopics: ["Industry examples", "Success stories", "Lessons learned"] },
+  { title: "Practical Exercise", subtopics: ["Hands-on tasks", "Problem solving", "Self assessment"] },
+  { title: "Final Assessment Review", subtopics: ["Key takeaways", "Review questions", "Next steps"] },
 ];
 
-export interface GameDefinition {
-  icon: LucideIcon;
-  label: string;
-  description: string;
-}
-
-export const games: GameDefinition[] = [
+export const GAMES: GameDefinition[] = [
   {
     icon: Car,
     label: "Racing",

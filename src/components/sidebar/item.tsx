@@ -1,25 +1,44 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { MoreHorizontal, LucideIcon } from "lucide-react";
 
-export const SidebarItem = ({
-  href,
-  icon: Icon,
-  label,
-  show,
-  active,
-  isNotebook,
-}: {
+interface SidebarItemProps {
   href: string;
   icon: LucideIcon | string;
   label: string;
   show: boolean;
   active?: boolean;
   isNotebook?: boolean;
-}) => {
+  onRename?: (name: string) => void;
+  onDelete?: () => void;
+}
+
+export function SidebarItem({
+  href,
+  icon: Icon,
+  label,
+  show,
+  active,
+  isNotebook,
+  onRename,
+  onDelete,
+}: SidebarItemProps) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [renaming, setRenaming] = useState(false);
+  const [name, setName] = useState(label);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (renaming) inputRef.current?.focus();
+  }, [renaming]);
+
+  const handleRename = () => {
+    if (name.trim() && name !== label) onRename?.(name.trim());
+    setRenaming(false);
+    setMenuOpen(false);
+  };
 
   return (
     <div
@@ -34,12 +53,21 @@ export const SidebarItem = ({
             <Icon size={18} strokeWidth={1.5} className="shrink-0" />
           )}
         </div>
-        <span
-          className={`text-[13px] font-medium whitespace-nowrap transition-opacity ${
-            show ? "opacity-100" : "opacity-0"
-          }`}>
-          {label}
-        </span>
+        {renaming ? (
+          <input
+            ref={inputRef}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            onBlur={handleRename}
+            onKeyDown={(e) => e.key === "Enter" && handleRename()}
+            className="w-full bg-transparent text-[13px] font-medium outline-none"
+          />
+        ) : (
+          <span
+            className={`text-[13px] font-medium whitespace-nowrap transition-opacity ${show ? "opacity-100" : "opacity-0"}`}>
+            {label}
+          </span>
+        )}
       </Link>
 
       {isNotebook && show && (
@@ -57,10 +85,24 @@ export const SidebarItem = ({
 
           {menuOpen && (
             <div className="animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1 w-24 overflow-hidden rounded-lg border border-neutral-200 bg-white">
-              <button className="flex w-full cursor-pointer px-3 py-1.5 text-left text-[11px] font-medium text-neutral-600 hover:bg-neutral-50">
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  setRenaming(true);
+                  setMenuOpen(false);
+                }}
+                className="flex w-full cursor-pointer px-3 py-1.5 text-left text-[11px] font-medium text-neutral-600 hover:bg-neutral-50">
                 Rename
               </button>
-              <button className="flex w-full cursor-pointer px-3 py-1.5 text-left text-[11px] font-medium text-red-500 hover:bg-red-50">
+              <button
+                onClick={(e) => {
+                  e.preventDefault();
+                  e.stopPropagation();
+                  onDelete?.();
+                  setMenuOpen(false);
+                }}
+                className="flex w-full cursor-pointer px-3 py-1.5 text-left text-[11px] font-medium text-red-500 hover:bg-red-50">
                 Delete
               </button>
             </div>
@@ -69,4 +111,4 @@ export const SidebarItem = ({
       )}
     </div>
   );
-};
+}

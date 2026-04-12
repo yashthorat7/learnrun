@@ -7,7 +7,7 @@ export function XPChart() {
     .join(" ");
 
   return (
-    <div className="flex h-full flex-col rounded-3xl border border-neutral-200 bg-white p-4">
+    <div className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-4">
       <div className="mb-4 flex items-center justify-between">
         <h2 className="text-[10px] font-bold tracking-widest text-neutral-400 uppercase">Growth Trend</h2>
         <span className="text-[10px] font-bold tracking-widest text-neutral-400 uppercase">30 Day XP</span>

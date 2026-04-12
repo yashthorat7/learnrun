@@ -7,7 +7,7 @@ interface PaginationProps {
 export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
   if (totalPages <= 1) return null;
   return (
-    <div className="mt-12 flex items-center justify-center gap-4">
+    <div className="mt-8 flex items-center justify-center gap-4">
       <button
         onClick={() => onPageChange(Math.max(1, currentPage - 1))}
         disabled={currentPage === 1}

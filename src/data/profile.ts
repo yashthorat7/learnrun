@@ -1,28 +1,15 @@
-import { Zap, Target, Star, Award, BookOpen, Clock } from "lucide-react";
+import { ActivityDay, Badge, StatItem } from "@/lib/types";
 
-export const userData = {
-  name: "Yash Thorat",
-  email: "yash@learnrun.com",
-  joinedDate: "2024-01-01",
-  avatar: undefined,
-};
-
-export const statsData = [
-  { label: "Games Played", value: 347 },
-  { label: "Current Streak", value: "12d" },
-  { label: "Longest Streak", value: "45d" },
-  { label: "Total Notebooks", value: 24 },
-  { label: "Hours Learned", value: 156 },
-  { label: "Average Score", value: "94%" },
+export const statsData: StatItem[] = [
+  { label: "Games Played", value: 0 },
+  { label: "Current Streak", value: "0d" },
+  { label: "Longest Streak", value: "0d" },
+  { label: "Total Notebooks", value: 0 },
+  { label: "Hours Learned", value: 0 },
+  { label: "Average Score", value: "0%" },
 ];
 
-export interface ActivityDay {
-  date: string;
-  count: number;
-  level: 0 | 1 | 2 | 3 | 4;
-}
-
-export function generateMockActivityData(): ActivityDay[] {
+function generateMockActivityData(): ActivityDay[] {
   const data: ActivityDay[] = [];
   const today = new Date();
   for (let i = 364; i >= 0; i--) {
@@ -35,26 +22,12 @@ export function generateMockActivityData(): ActivityDay[] {
     else if (count < 10) level = 2;
     else if (count < 15) level = 3;
     else level = 4;
-    data.push({
-      date: date.toISOString().split("T")[0],
-      count,
-      level,
-    });
+    data.push({ date: date.toISOString().split("T")[0], count, level });
   }
   return data;
 }
 
 export const activityData = generateMockActivityData();
-
-export const weeklyData = [
-  { week: "Mon", games: 12 },
-  { week: "Tue", games: 8 },
-  { week: "Wed", games: 15 },
-  { week: "Thu", games: 5 },
-  { week: "Fri", games: 20 },
-  { week: "Sat", games: 18 },
-  { week: "Sun", games: 10 },
-];
 
 export const progressData = [
   { day: 1, xp: 120 },
@@ -89,16 +62,7 @@ export const progressData = [
   { day: 30, xp: 2500 },
 ];
 
-export const recentNotebooks = [
-  { id: "1", title: "Quantum Physics", date: new Date().toISOString(), games: 12 },
-  { id: "2", title: "Calculus I", date: new Date(Date.now() - 86400000).toISOString(), games: 8 },
-  { id: "3", title: "Japanese History", date: new Date(Date.now() - 172800000).toISOString(), games: 15 },
-  { id: "4", title: "Intro to French", date: new Date(Date.now() - 432000000).toISOString(), games: 5 },
-  { id: "5", title: "Digital Art Theory", date: new Date(Date.now() - 604800000).toISOString(), games: 20 },
-  { id: "6", title: "Microbiology", date: new Date(Date.now() - 2592000000).toISOString(), games: 18 },
-];
-
-export const badges = [
+export const badges: Badge[] = [
   { id: "1", label: "Alpha Tester", level: "Elite", icon: "🚀" },
   { id: "2", label: "7 Day Streak", level: "Pro", icon: "🔥" },
   { id: "3", label: "Early Bird", level: "Basic", icon: "🌅" },
