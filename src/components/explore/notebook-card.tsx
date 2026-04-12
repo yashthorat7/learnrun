@@ -3,10 +3,10 @@ import Link from "next/link";
 interface NotebookCardProps {
   id: string;
   title: string;
-  games: string[];
+  selectedGame: string;
 }
 
-export function NotebookCard({ id, title, games }: NotebookCardProps) {
+export function NotebookCard({ id, title, selectedGame }: NotebookCardProps) {
   return (
     <Link
       href={`/workspace/${id}`}
@@ -15,7 +15,7 @@ export function NotebookCard({ id, title, games }: NotebookCardProps) {
         <h3 className="px-2 text-center text-[17px] leading-tight font-bold text-neutral-900">{title}</h3>
       </div>
       <div className="mt-auto w-full text-center">
-        <p className="text-[10px] font-bold tracking-widest text-neutral-400 uppercase">{games[0]}</p>
+        <p className="text-[10px] font-bold tracking-widest text-neutral-400 uppercase">{selectedGame}</p>
       </div>
     </Link>
   );

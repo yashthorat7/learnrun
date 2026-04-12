@@ -14,6 +14,7 @@ import { DEFAULT_TOPICS } from "@/data/notebook";
 export default function Home() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [prompt, setPrompt] = useState("");
   const [pendingPrompt, setPendingPrompt] = useState<{ text: string; isPublic: boolean } | null>(null);
   const [generatedNb, setGeneratedNb] = useState<NotebookType | null>(null);
   const router = useRouter();
@@ -37,7 +38,6 @@ export default function Home() {
       prompt,
       topics: data.topics || DEFAULT_TOPICS,
       selectedGame: "Racing",
-      games: ["Racing", "Flashcards", "Quiz"],
       createdAt: new Date().toISOString(),
     });
     setLoading(false);
@@ -53,11 +53,17 @@ export default function Home() {
     doGenerate(prompt, isPublic);
   };
 
-  const handleProceed = () => {
-    if (!generatedNb) return;
-    save(generatedNb);
-    toast("Notebook saved");
-    router.push(`/workspace/${generatedNb.id}`);
+  const handleProceed = async () => {
+    if (!generatedNb || loading) return;
+    setLoading(true);
+    const saved = await save(generatedNb);
+    if (saved) {
+      toast("Notebook saved");
+      router.push(`/workspace/${saved.id}`);
+    } else {
+      setLoading(false);
+      toast("Failed to save notebook");
+    }
   };
 
   const handleRedo = () => {
@@ -69,7 +75,7 @@ export default function Home() {
   useEffect(() => {
     if (isLoggedIn && pendingPrompt) {
       const p = pendingPrompt;
-      // eslint-disable-next-line react-hooks/set-state-in-effect
+
       setPendingPrompt(null);
       doGenerate(p.text, p.isPublic);
     }
@@ -81,13 +87,26 @@ export default function Home() {
       {!show ? (
         <>
           <Hero />
-          <PromptBox onSubmit={handleSubmit} isLoading={loading} />
-          <PresetTags onSelect={(p) => handleSubmit(p, true)} />
+          <PromptBox value={prompt} onChange={setPrompt} onSubmit={handleSubmit} isLoading={loading} />
+          <PresetTags onSelect={setPrompt} />
         </>
       ) : (
         <div className="animate-in fade-in slide-in-from-bottom-8 flex w-full max-w-5xl flex-col items-center gap-6 duration-700">
-          <Notebook topics={generatedNb?.topics} selectedGame={generatedNb?.selectedGame} />
-          <NotebookControls onBack={() => setShow(false)} onRedo={handleRedo} onProceed={handleProceed} />
+          <Notebook
+            topics={generatedNb?.topics}
+            selectedGame={generatedNb?.selectedGame}
+            onGameChange={(game) => {
+              if (generatedNb) {
+                setGeneratedNb({ ...generatedNb, selectedGame: game });
+              }
+            }}
+          />
+          <NotebookControls
+            isLoading={loading}
+            onBack={() => setShow(false)}
+            onRedo={handleRedo}
+            onProceed={handleProceed}
+          />
         </div>
       )}
 
@@ -95,7 +114,7 @@ export default function Home() {
         href="https://github.com/yashthorat7"
         target="_blank"
         className="fixed right-6 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
+        {}
         <img src="/github.svg" alt="GitHub" className="h-[18px] w-[18px] opacity-40" />
       </Link>
     </div>

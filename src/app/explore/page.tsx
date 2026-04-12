@@ -1,8 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useNotebooks } from "@/lib/use-store";
-import { notebooksData } from "@/data/explore";
+import { useNotebooks, useUser } from "@/lib/use-store";
 import { FilterBar } from "@/components/explore/filter-bar";
 import { NotebookCard } from "@/components/explore/notebook-card";
 import { EmptyState } from "@/components/explore/empty-state";
@@ -13,29 +12,41 @@ export default function ExplorePage() {
   const [searchQuery, setSearchQuery] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
+  const [publicNotebooks, setPublicNotebooks] = useState<any[]>([]);
   const { notebooks: userNotebooks } = useNotebooks();
+  const { user } = useUser();
   const pageSize = 6;
 
+  const fetchPublic = async (q: string = "") => {
+    setIsLoading(true);
+    try {
+      const url = q ? `/api/notebooks?type=public&q=${encodeURIComponent(q)}` : "/api/notebooks?type=public";
+      const res = await fetch(url);
+      const data = await res.json();
+      setPublicNotebooks(data || []);
+    } catch (err) {
+      setPublicNotebooks([]);
+    }
+    setIsLoading(false);
+  };
+
   useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 800);
-    return () => clearTimeout(timer);
+    fetchPublic();
   }, []);
 
-  const communityNotebooks = notebooksData;
-  const userPublic = userNotebooks
-    .filter((nb) => nb.isPublic)
-    .map((nb) => ({ id: nb.id, title: nb.title, games: nb.games }));
-  const allNotebooks = [
-    ...userPublic,
-    ...communityNotebooks.filter((c) => !userPublic.some((u) => u.title === c.title)),
-  ];
-  const filtered = allNotebooks.filter((nb) => nb.title.toLowerCase().includes(searchQuery.toLowerCase()));
-  const totalPages = Math.ceil(filtered.length / pageSize);
-  const paginated = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const userItems = userNotebooks.filter(
+    (nb) => nb.isPublic && nb.title.toLowerCase().includes(searchQuery.toLowerCase()),
+  );
+  const communityItems = publicNotebooks.filter((c) => !userNotebooks.some((u) => u.id === c.id));
+
+  const totalPages = Math.ceil(communityItems.length / pageSize);
+  const paginatedCommunity = communityItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const noResults = userItems.length === 0 && communityItems.length === 0;
 
   const handleSearch = (q: string) => {
     setSearchQuery(q);
     setCurrentPage(1);
+    fetchPublic(q);
   };
 
   return (
@@ -52,34 +63,40 @@ export default function ExplorePage() {
 
         {isLoading ? (
           <ExploreLoadingState />
-        ) : filtered.length === 0 ? (
-          <EmptyState searchQuery={searchQuery} />
+        ) : noResults ? (
+          <div className="mx-auto flex h-[400px] w-full max-w-[400px] items-center justify-center text-center">
+            <span className="text-[13px] font-medium text-neutral-400">No notebooks found</span>
+          </div>
         ) : (
           <div className="space-y-8">
-            {userPublic.length > 0 && (
+            {userItems.length > 0 && (
               <section className="flex flex-col items-center">
                 <h2 className="mb-3 text-center text-[10px] font-bold tracking-widest text-neutral-400 uppercase">
                   Your Notebooks
                 </h2>
                 <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
-                  {userPublic.slice(0, 6).map((nb) => (
-                    <NotebookCard key={nb.id} id={nb.id} title={nb.title} games={nb.games} />
+                  {userItems.slice(0, 6).map((nb) => (
+                    <NotebookCard key={nb.id} id={nb.id} title={nb.title} selectedGame={nb.selectedGame} />
                   ))}
                 </div>
               </section>
             )}
 
-            <section className="flex flex-col items-center">
-              <h2 className="mb-3 text-center text-[10px] font-bold tracking-widest text-neutral-400 uppercase">
-                Community
-              </h2>
-              <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
-                {paginated.map((nb) => (
-                  <NotebookCard key={nb.id} id={nb.id} title={nb.title} games={nb.games} />
-                ))}
-              </div>
-              <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
-            </section>
+            {communityItems.length > 0 && (
+              <section className="flex flex-col items-center">
+                <h2 className="mb-3 text-center text-[10px] font-bold tracking-widest text-neutral-400 uppercase">
+                  Community
+                </h2>
+                <div className="grid w-full grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6">
+                  {paginatedCommunity.map((nb) => (
+                    <NotebookCard key={nb.id} id={nb.id} title={nb.title} selectedGame={nb.selectedGame} />
+                  ))}
+                </div>
+                {totalPages > 1 && (
+                  <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={setCurrentPage} />
+                )}
+              </section>
+            )}
           </div>
         )}
       </div>

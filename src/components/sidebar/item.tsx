@@ -11,6 +11,9 @@ interface SidebarItemProps {
   show: boolean;
   active?: boolean;
   isNotebook?: boolean;
+  isMenuOpen?: boolean;
+  onMenuOpen?: () => void;
+  onMenuClose?: () => void;
   onRename?: (name: string) => void;
   onDelete?: () => void;
 }
@@ -22,30 +25,47 @@ export function SidebarItem({
   show,
   active,
   isNotebook,
+  isMenuOpen,
+  onMenuOpen,
+  onMenuClose,
   onRename,
   onDelete,
 }: SidebarItemProps) {
-  const [menuOpen, setMenuOpen] = useState(false);
   const [renaming, setRenaming] = useState(false);
   const [name, setName] = useState(label);
+  const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (renaming) inputRef.current?.focus();
   }, [renaming]);
 
+  useEffect(() => {
+    if (!isMenuOpen) return;
+    const handleClickOutside = (e: MouseEvent) => {
+      if (containerRef.current && !containerRef.current.contains(e.target as Node)) {
+        onMenuClose?.();
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [isMenuOpen, onMenuClose]);
+
   const handleRename = () => {
     if (name.trim() && name !== label) onRename?.(name.trim());
     setRenaming(false);
-    setMenuOpen(false);
+    onMenuClose?.();
   };
 
   return (
     <div
+      ref={containerRef}
       className={`group relative flex h-10 items-center justify-between rounded-xl px-2 transition-colors hover:bg-neutral-100 ${
-        active ? "border border-neutral-200 bg-neutral-50 text-neutral-900" : "text-neutral-500"
+        active
+          ? "border border-neutral-200 bg-neutral-50 text-neutral-900"
+          : "border border-transparent text-neutral-500"
       }`}>
-      <Link href={href} className="flex flex-1 items-center gap-2 overflow-hidden">
+      <Link href={href} className="flex flex-1 items-center gap-2 overflow-hidden outline-none">
         <div className="flex h-6 w-6 shrink-0 items-center justify-center">
           {typeof Icon === "string" ? (
             <span className="text-lg leading-none font-bold uppercase grayscale">{Icon}</span>
@@ -76,21 +96,22 @@ export function SidebarItem({
             onClick={(e) => {
               e.preventDefault();
               e.stopPropagation();
-              setMenuOpen(!menuOpen);
+              isMenuOpen ? onMenuClose?.() : onMenuOpen?.();
             }}
-            onMouseLeave={() => setTimeout(() => setMenuOpen(false), 2000)}
-            className="hidden h-6 w-6 cursor-pointer items-center justify-center rounded-md text-neutral-400 group-hover:flex hover:bg-neutral-200 hover:text-neutral-900">
+            className="hidden h-6 w-6 cursor-pointer items-center justify-center rounded-md text-neutral-400 outline-none group-hover:flex hover:bg-neutral-200 hover:text-neutral-900">
             <MoreHorizontal size={14} strokeWidth={1.5} />
           </button>
 
-          {menuOpen && (
-            <div className="animate-in fade-in zoom-in-95 absolute top-full right-0 z-50 mt-1 w-24 overflow-hidden rounded-lg border border-neutral-200 bg-white">
+          {isMenuOpen && (
+            <div
+              onMouseLeave={() => onMenuClose?.()}
+              className="animate-in fade-in zoom-in-95 absolute top-8 right-0 z-50 w-24 overflow-hidden rounded-lg border border-neutral-200 bg-white shadow-sm">
               <button
                 onClick={(e) => {
                   e.preventDefault();
                   e.stopPropagation();
                   setRenaming(true);
-                  setMenuOpen(false);
+                  onMenuClose?.();
                 }}
                 className="flex w-full cursor-pointer px-3 py-1.5 text-left text-[11px] font-medium text-neutral-600 hover:bg-neutral-50">
                 Rename
@@ -100,7 +121,7 @@ export function SidebarItem({
                   e.preventDefault();
                   e.stopPropagation();
                   onDelete?.();
-                  setMenuOpen(false);
+                  onMenuClose?.();
                 }}
                 className="flex w-full cursor-pointer px-3 py-1.5 text-left text-[11px] font-medium text-red-500 hover:bg-red-50">
                 Delete

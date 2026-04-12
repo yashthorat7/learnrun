@@ -1,18 +1,25 @@
 "use client";
 
-import { useCallback } from "react";
+import { useState } from "react";
+import { supabase } from "@/lib/supabase/client";
 
 interface AuthDialogProps {
   open: boolean;
   onClose: () => void;
-  onLogin: (name: string, email: string) => void;
 }
 
-export function AuthDialog({ open, onClose, onLogin }: AuthDialogProps) {
-  const handleGoogle = useCallback(() => {
-    onLogin("Yash Thorat", "yash@learnrun.com");
-    onClose();
-  }, [onLogin, onClose]);
+export function AuthDialog({ open, onClose }: AuthDialogProps) {
+  const [isLoading, setIsLoading] = useState(false);
+
+  const handleGoogle = async () => {
+    setIsLoading(true);
+    await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: window.location.origin },
+    });
+
+    setIsLoading(false);
+  };
 
   if (!open) return null;
 
@@ -25,7 +32,8 @@ export function AuthDialog({ open, onClose, onLogin }: AuthDialogProps) {
         <p className="mb-6 text-sm text-neutral-400">Sign in to create and save notebooks</p>
         <button
           onClick={handleGoogle}
-          className="flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-neutral-200 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 active:scale-[0.98]">
+          disabled={isLoading}
+          className="flex h-11 w-full cursor-pointer items-center justify-center gap-3 rounded-xl border border-neutral-200 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 active:scale-[0.98] disabled:opacity-50">
           <svg viewBox="0 0 24 24" className="h-4 w-4">
             <path
               fill="#4285F4"

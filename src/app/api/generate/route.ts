@@ -1,5 +1,6 @@
 import Groq from "groq-sdk";
 import { NextRequest, NextResponse } from "next/server";
+import { systemPrompt } from "@/data/prompt";
 
 const groq = new Groq({ apiKey: process.env.GROQ_API_KEY });
 
@@ -11,11 +12,7 @@ export async function POST(req: NextRequest) {
     messages: [
       {
         role: "system",
-        content: `You generate learning notebook data. Given a topic, return JSON with:
-- "title": concise 2-4 word title
-- "emoji": single emoji that best represents the topic
-- "topics": array of exactly 6 objects, each with "title" (3-6 words) and "subtopics" (array of 3 short strings)
-Progress from intro to advanced. Respond ONLY with valid JSON, no markdown fences.`,
+        content: systemPrompt,
       },
       { role: "user", content: prompt },
     ],

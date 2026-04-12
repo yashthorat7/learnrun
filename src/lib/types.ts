@@ -13,13 +13,13 @@ export interface Notebook {
   prompt: string;
   topics: Topic[];
   selectedGame: string;
-  games: string[];
   createdAt: string;
 }
 
 export interface UserProfile {
   name: string;
   email: string;
+  avatarUrl?: string;
   joinedDate: string;
   isLoggedIn: boolean;
 }

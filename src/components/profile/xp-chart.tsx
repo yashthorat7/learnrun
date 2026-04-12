@@ -1,10 +1,6 @@
-import { progressData } from "@/data/profile";
-
-export function XPChart() {
-  const maxXP = Math.max(...progressData.map((d) => d.xp));
-  const points = progressData
-    .map((d, i) => `${(i / (progressData.length - 1)) * 100},${100 - (d.xp / maxXP) * 100}`)
-    .join(" ");
+export function XPChart({ data = [] }: { data: any[] }) {
+  const maxXP = Math.max(...data.map((d) => d.xp), 100);
+  const points = data.map((d, i) => `${(i / (data.length - 1 || 1)) * 100},${100 - (d.xp / maxXP) * 100}`).join(" ");
 
   return (
     <div className="flex h-full flex-col rounded-2xl border border-neutral-200 bg-white p-4">
