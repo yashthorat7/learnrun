@@ -1,28 +1,72 @@
 @import "tailwindcss";
-
 :root {
   --background: #ffffff;
   --foreground: #171717;
 }
-
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-}
 
+  @keyframes slide-in-from-bottom-8 {
+    from { transform: translateY(2rem); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes slide-in-from-top-8 {
+    from { transform: translateY(-2rem); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+  @keyframes zoom-in-95 {
+    from { transform: scale(0.95); opacity: 0; }
+    to { transform: scale(1); opacity: 1; }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+
+  --animate-slide-in-from-bottom-8: slide-in-from-bottom-8 0.5s ease-out;
+  --animate-slide-in-from-top-8: slide-in-from-top-8 0.5s ease-out;
+  --animate-zoom-in-95: zoom-in-95 0.2s ease-out;
+  --animate-fade-in: fade-in 0.3s ease-out;
+}
+* {
+  -webkit-tap-highlight-color: transparent;
+}
 body {
   background: var(--background);
   color: var(--foreground);
   user-select: none;
 }
-
 body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: url("https://www.transparenttextures.com/patterns/paper-2.png");
+  background: url("https://grainy-gradients.vercel.app/noise.svg");
   opacity: 0.5;
   filter: brightness(1.1);
   pointer-events: none;
+}
+button {
+  cursor: pointer;
+}
+input,
+textarea {
+  font-family: inherit;
+  user-select: text;
+}
+a {
+  text-decoration: none;
+  color: inherit;
+}
+img {
+  max-width: 100%;
+  display: block;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }

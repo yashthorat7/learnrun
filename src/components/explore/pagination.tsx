@@ -1,26 +1,26 @@
-interface PaginationProps {
-  currentPage: number;
-  totalPages: number;
-  onPageChange: (page: number) => void;
+import { animations } from "@/lib/utils/animations";
+interface Props {
+  page: number;
+  total: number;
+  onChange: (p: number) => void;
 }
-
-export function Pagination({ currentPage, totalPages, onPageChange }: PaginationProps) {
-  if (totalPages <= 1) return null;
+export function Pagination({ page, total, onChange }: Props) {
+  if (total <= 1) return null;
   return (
     <div className="mt-8 flex items-center justify-center gap-4">
       <button
-        onClick={() => onPageChange(Math.max(1, currentPage - 1))}
-        disabled={currentPage === 1}
-        className="rounded-xl border border-neutral-200 px-6 py-2.5 text-[13px] font-medium transition-all hover:bg-neutral-50 disabled:opacity-30 disabled:hover:bg-transparent">
+        onClick={() => onChange(Math.max(1, page - 1))}
+        disabled={page === 1}
+        className={`rounded-xl border border-neutral-200 px-6 py-2.5 text-[13px] font-medium transition-colors duration-200 hover:bg-neutral-50 disabled:opacity-30 ${animations.scaleOnClick}`}>
         Previous
       </button>
       <span className="text-[13px] font-medium text-neutral-400">
-        {currentPage} of {totalPages}
+        {page} of {total}
       </span>
       <button
-        onClick={() => onPageChange(Math.min(totalPages, currentPage + 1))}
-        disabled={currentPage === totalPages}
-        className="rounded-xl border border-neutral-200 px-6 py-2.5 text-[13px] font-medium transition-all hover:bg-neutral-50 disabled:opacity-30 disabled:hover:bg-transparent">
+        onClick={() => onChange(Math.min(total, page + 1))}
+        disabled={page === total}
+        className={`rounded-xl border border-neutral-200 px-6 py-2.5 text-[13px] font-medium transition-colors duration-200 hover:bg-neutral-50 disabled:opacity-30 ${animations.scaleOnClick}`}>
         Next
       </button>
     </div>

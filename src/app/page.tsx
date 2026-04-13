@@ -1,89 +1,79 @@
 "use client";
-
 import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Notebook } from "@/components/notebook";
-import { Hero, PromptBox, PresetTags, NotebookControls } from "@/components/home";
-import { useAuth } from "@/lib/auth";
-import { useNotebooks } from "@/lib/use-store";
-import { useToast } from "@/lib/toast";
-import { Notebook as NotebookType } from "@/lib/types";
-import { DEFAULT_TOPICS } from "@/data/notebook";
-
+import { ArrowLeft, RotateCcw, ArrowRight } from "lucide-react";
+import { Hero, PromptBox, PresetTags, NotebookPreview } from "@/components/home";
+import { useAuth } from "@/components/auth/provider";
+import { useNotebooks } from "@/providers/store-provider";
+import { useToast } from "@/components/ui";
+import { Notebook } from "@/lib/types";
+import { animations } from "@/lib/utils/animations";
 export default function Home() {
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [prompt, setPrompt] = useState("");
-  const [pendingPrompt, setPendingPrompt] = useState<{ text: string; isPublic: boolean } | null>(null);
-  const [generatedNb, setGeneratedNb] = useState<NotebookType | null>(null);
+  const [pending, setPending] = useState<{ text: string; isPublic: boolean } | null>(null);
+  const [nb, setNb] = useState<Notebook | null>(null);
   const router = useRouter();
   const { openAuth, isLoggedIn } = useAuth();
   const { save } = useNotebooks();
   const { toast } = useToast();
-
-  const doGenerate = async (prompt: string, isPublic: boolean) => {
+  const generate = async (text: string, isPublic: boolean) => {
     setLoading(true);
     const res = await fetch("/api/generate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt }),
+      body: JSON.stringify({ prompt: text }),
     });
     const data = await res.json();
-    setGeneratedNb({
+    setNb({
       id: Date.now().toString(36),
-      title: data.title || prompt.split(" ").slice(0, 3).join(" "),
+      title: data.title || text.split(" ").slice(0, 3).join(" "),
       emoji: data.emoji || "📚",
       isPublic,
-      prompt,
-      topics: data.topics || DEFAULT_TOPICS,
+      prompt: text,
+      topics: data.topics || [],
       selectedGame: "Racing",
       createdAt: new Date().toISOString(),
     });
     setLoading(false);
     setShow(true);
   };
-
-  const handleSubmit = (prompt: string, isPublic: boolean) => {
+  const handleSubmit = (text: string, isPublic: boolean) => {
     if (!isLoggedIn) {
-      setPendingPrompt({ text: prompt, isPublic });
+      setPending({ text, isPublic });
       openAuth();
       return;
     }
-    doGenerate(prompt, isPublic);
+    generate(text, isPublic);
   };
-
   const handleProceed = async () => {
-    if (!generatedNb || loading) return;
+    if (!nb || loading) return;
     setLoading(true);
-    const saved = await save(generatedNb);
+    const saved = await save(nb);
     if (saved) {
       toast("Notebook saved");
-      router.push(`/workspace/${saved.id}`);
+      router.push(`/workspace/${saved.id}/game`);
     } else {
       setLoading(false);
-      toast("Failed to save notebook");
+      toast("Failed to save");
     }
   };
-
   const handleRedo = () => {
-    if (!generatedNb) return;
+    if (!nb) return;
     setShow(false);
-    doGenerate(generatedNb.prompt, generatedNb.isPublic);
+    generate(nb.prompt, nb.isPublic);
   };
-
   useEffect(() => {
-    if (isLoggedIn && pendingPrompt) {
-      const p = pendingPrompt;
-
-      setPendingPrompt(null);
-      doGenerate(p.text, p.isPublic);
+    if (isLoggedIn && pending) {
+      const p = pending;
+      setPending(null);
+      generate(p.text, p.isPublic);
     }
-  }, [isLoggedIn, pendingPrompt]);
-
+  }, [isLoggedIn, pending]);
   return (
-    <div
-      className={`flex flex-1 flex-col items-center justify-center ${!show ? "px-4 text-center" : "w-full overflow-y-auto py-20"}`}>
+    <div className={`flex flex-1 flex-col items-center justify-center ${!show ? "px-4 text-center" : "w-full overflow-y-auto py-20"}`}>
       {!show ? (
         <>
           <Hero />
@@ -91,30 +81,37 @@ export default function Home() {
           <PresetTags onSelect={setPrompt} />
         </>
       ) : (
-        <div className="animate-in fade-in slide-in-from-bottom-8 flex w-full max-w-5xl flex-col items-center gap-6 duration-700">
-          <Notebook
-            topics={generatedNb?.topics}
-            selectedGame={generatedNb?.selectedGame}
-            onGameChange={(game) => {
-              if (generatedNb) {
-                setGeneratedNb({ ...generatedNb, selectedGame: game });
-              }
-            }}
+        <div className={`${animations.slideUp} flex w-full max-w-5xl flex-col items-center gap-6`}>
+          <NotebookPreview
+            topics={nb?.topics || []}
+            selectedGame={nb?.selectedGame || "Racing"}
+            onGameChange={(g) => nb && setNb({ ...nb, selectedGame: g })}
           />
-          <NotebookControls
-            isLoading={loading}
-            onBack={() => setShow(false)}
-            onRedo={handleRedo}
-            onProceed={handleProceed}
-          />
+          <div className={`flex w-full items-center justify-between ${loading ? "pointer-events-none opacity-50" : ""}`}>
+            <button
+              onClick={() => setShow(false)}
+              className={`flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-600 transition-colors duration-200 hover:bg-neutral-50 ${animations.scaleOnClick}`}>
+              <ArrowLeft size={16} strokeWidth={1.5} /> Back
+            </button>
+            <div className="flex items-center gap-3">
+              <button
+                onClick={handleRedo}
+                className={`flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-600 transition-colors duration-200 hover:bg-neutral-50 ${animations.scaleOnClick}`}>
+                <RotateCcw size={16} strokeWidth={1.5} /> Redo
+              </button>
+              <button
+                onClick={handleProceed}
+                className={`flex h-10 items-center gap-2 rounded-xl bg-neutral-900 px-5 text-sm font-medium text-white transition-colors duration-200 hover:bg-neutral-800 ${animations.scaleOnClick}`}>
+                {loading ? "Saving..." : "Proceed"} <ArrowRight size={16} strokeWidth={1.5} />
+              </button>
+            </div>
+          </div>
         </div>
       )}
-
       <Link
         href="https://github.com/yashthorat7"
         target="_blank"
-        className="fixed right-6 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white hover:bg-neutral-100">
-        {}
+        className="fixed right-6 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white transition-colors duration-200 hover:bg-neutral-50">
         <img src="/github.svg" alt="GitHub" className="h-[18px] w-[18px] opacity-40" />
       </Link>
     </div>
