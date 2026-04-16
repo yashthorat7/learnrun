@@ -77,20 +77,24 @@ export const MAT_DOOR_GLASS = new THREE.MeshStandardMaterial({
 });
 const buildingMatCache = new Map<string, THREE.MeshStandardMaterial>();
 
-let bannerMat: THREE.MeshStandardMaterial | null = null;
+const bannerMats: THREE.MeshStandardMaterial[] = [];
 
 export function getBannerMat(): THREE.MeshStandardMaterial {
-  if (!bannerMat && typeof window !== "undefined") {
+  if (typeof window === "undefined") return MAT_ROAD;
+  if (bannerMats.length === 0) {
     const loader = new THREE.TextureLoader();
-    const bannerTexture = loader.load("/images/racing_banner.png");
-    bannerTexture.colorSpace = THREE.SRGBColorSpace;
-    bannerMat = new THREE.MeshStandardMaterial({
-      map: bannerTexture,
-      roughness: 0.6,
-      metalness: 0.2,
-    });
+    for (let i = 1; i <= 5; i++) {
+        const tex = loader.load(`/ads/${i}.png`);
+        tex.colorSpace = THREE.SRGBColorSpace;
+        bannerMats.push(new THREE.MeshStandardMaterial({
+            map: tex,
+            roughness: 0.6,
+            metalness: 0.2,
+        }));
+    }
   }
-  return bannerMat || MAT_ROAD;
+  const randomIdx = Math.floor(Math.random() * bannerMats.length);
+  return bannerMats[randomIdx];
 }
 
 export function getBuildingMat(color: string): THREE.MeshStandardMaterial {

@@ -60,14 +60,15 @@ export function buildWaterTank(): THREE.Group {
 }
 export function buildAdBanner(): THREE.Group {
   const g = new THREE.Group();
-  const boardSizeW = 26;
-  const boardSizeH = boardSizeW / 1.5;
+  const boardSizeW = 20;
+  const boardSizeH = boardSizeW;
   const boardT = 0.5;
   const board = new THREE.Mesh(box(boardSizeW, boardSizeH, boardT), MAT_ROAD);
   board.position.y = boardSizeH / 2 + 3;
   board.castShadow = true;
   g.add(board);
-  const screenMaterials = [MAT_GLASS, MAT_GLASS, MAT_GLASS, MAT_GLASS, getBannerMaterial() as any, MAT_GLASS];
+  const bannerMat = getBannerMaterial() as any;
+  const screenMaterials = [MAT_GLASS, MAT_GLASS, MAT_GLASS, MAT_GLASS, bannerMat, bannerMat];
   const screen = new THREE.Mesh(box(boardSizeW - 2, boardSizeH - 2, boardT + 0.2), screenMaterials);
   screen.position.y = boardSizeH / 2 + 3;
   g.add(screen);

@@ -313,9 +313,41 @@ export function ThreeCanvas({
         }
       }
 
-      const lx = Math.round(s.x / G) * G;
-      const lz = Math.round(s.z / G) * G;
+      const blockX = Math.round(s.x / G) * G;
+      const blockZ = Math.round(s.z / G) * G;
       const heading = toCardinal(s.angle);
+      const currentData = r.roadBlocks[`${blockX},${blockZ}`];
+      let lx = blockX;
+      let lz = blockZ;
+
+      if (currentData?.type === "side" && currentData.roadSides) {
+        const typePriority: Record<string, number> = {
+          star: 4,
+          plus: 3,
+          arrow: 2,
+          straight: 1,
+        };
+        let bestPriority = -1;
+        for (const roadDir of currentData.roadSides) {
+          const { dx: rdx, dy: rdy } = DIR_MAP[roadDir];
+          const tx = blockX + rdx;
+          const tz = blockZ + rdy;
+          const tData = r.roadBlocks[`${tx},${tz}`];
+          if (tData) {
+            const p = typePriority[tData.type] || 0;
+            if (p > bestPriority) {
+              bestPriority = p;
+              lx = tx;
+              lz = tz;
+            }
+          }
+        }
+        if (s.speed <= 0.1 && currentData?.type === "side") {
+          s.x = lx;
+          s.z = lz;
+          window.dispatchEvent(new CustomEvent("car-move", { detail: { x: s.x, z: s.z } }));
+        }
+      }
 
       if (lx !== s.lastLogicX || lz !== s.lastLogicZ || heading !== s.lastHeading) {
         if (lx !== s.lastLogicX || lz !== s.lastLogicZ) {
@@ -338,7 +370,19 @@ export function ThreeCanvas({
           s.lastLogicZ = lz;
           r.onBlockChange(lx, lz);
           const block = r.roadBlocks[`${lx},${lz}`];
-          if (block?.type === "arrow" && block.dir) r.spawnRoadSegment(lx, lz, block.dir);
+          if (block?.type === "arrow" && block.dir) {
+            const trackDir = block.dir;
+            const { dx: adx, dy: ady } = DIR_MAP[trackDir];
+            let hasJunction = false;
+            for (let i = 1; i <= 15; i++) {
+              const b = r.roadBlocks[`${lx + adx * i},${lz + ady * i}`];
+              if (b?.type === "plus" || b?.type === "star") {
+                hasJunction = true;
+                break;
+              }
+            }
+            if (!hasJunction) r.spawnRoadSegment(lx, lz, trackDir);
+          }
         }
         if (heading !== s.lastHeading) {
           s.lastHeading = heading;
