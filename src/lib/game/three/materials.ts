@@ -84,13 +84,15 @@ export function getBannerMat(): THREE.MeshStandardMaterial {
   if (bannerMats.length === 0) {
     const loader = new THREE.TextureLoader();
     for (let i = 1; i <= 5; i++) {
-        const tex = loader.load(`/ads/${i}.png`);
-        tex.colorSpace = THREE.SRGBColorSpace;
-        bannerMats.push(new THREE.MeshStandardMaterial({
-            map: tex,
-            roughness: 0.6,
-            metalness: 0.2,
-        }));
+      const tex = loader.load(`/ads/${i}.png`);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      bannerMats.push(
+        new THREE.MeshStandardMaterial({
+          map: tex,
+          roughness: 0.6,
+          metalness: 0.2,
+        }),
+      );
     }
   }
   const randomIdx = Math.floor(Math.random() * bannerMats.length);

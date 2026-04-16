@@ -21,24 +21,35 @@ export default function Home() {
   const { toast } = useToast();
   const generate = async (text: string, isPublic: boolean) => {
     setLoading(true);
-    const res = await fetch("/api/generate", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ prompt: text }),
-    });
-    const data = await res.json();
-    setNb({
-      id: Date.now().toString(36),
-      title: data.title || text.split(" ").slice(0, 3).join(" "),
-      emoji: data.emoji || "📚",
-      isPublic,
-      prompt: text,
-      topics: data.topics || [],
-      selectedGame: "Racing",
-      createdAt: new Date().toISOString(),
-    });
-    setLoading(false);
-    setShow(true);
+    try {
+      const res = await fetch("/api/generate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: text }),
+      });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Failed to generate");
+      }
+
+      const data = await res.json();
+      setNb({
+        id: Date.now().toString(36),
+        title: data.title || text.split(" ").slice(0, 3).join(" "),
+        emoji: data.emoji || "📚",
+        isPublic,
+        prompt: text,
+        topics: data.topics || [],
+        selectedGame: "Racing",
+        createdAt: new Date().toISOString(),
+      });
+      setShow(true);
+    } catch (e: any) {
+      toast("Error generating content");
+    } finally {
+      setLoading(false);
+    }
   };
   const handleSubmit = (text: string, isPublic: boolean) => {
     if (!isLoggedIn) {
