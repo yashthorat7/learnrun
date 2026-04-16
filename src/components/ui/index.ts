@@ -4,3 +4,5 @@ export { Tooltip } from "./tooltip";
 export { ToastProvider, useToast } from "./toast";
 export { ContextMenuProvider, useContextMenu } from "./context-menu";
 export { SkeletonCard, SkeletonNavItem } from "./skeleton";
+export { Notebook, NotebookPage } from "./notebook";
+export { TopicList } from "./topic-list";

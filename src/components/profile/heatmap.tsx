@@ -9,8 +9,8 @@ const LEVELS: Record<number, string> = {
 };
 export function Heatmap({ data = [] }: { data: ActivityDay[] }) {
   return (
-    <Card className="flex h-full flex-col p-4">
-      <h2 className="mb-4 text-[10px] font-bold text-neutral-400 uppercase">Learning Intensity</h2>
+    <Card className="flex h-full flex-col p-4 shadow-sm transition-all hover:border-neutral-300">
+      <h2 className="mb-4 text-[13px] font-bold text-neutral-900">Learning Intensity</h2>
       <div className="hide-scrollbar grid w-full grid-flow-col grid-rows-7 gap-[3px] overflow-x-auto">
         {data.map((d, i) => (
           <div

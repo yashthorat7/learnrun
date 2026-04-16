@@ -36,7 +36,9 @@ export function NavItem({ href, icon: Icon, label, expanded, active, notebook, o
   return (
     <div
       className={`group relative flex h-10 items-center justify-between rounded-xl px-2 transition-colors duration-200 hover:bg-neutral-50 ${
-        active ? "border border-neutral-200 bg-neutral-50 text-neutral-900" : "border border-transparent text-neutral-500"
+        active
+          ? "border border-neutral-200 bg-neutral-50 text-neutral-900"
+          : "border border-transparent text-neutral-500"
       }`}>
       {renaming ? (
         <div className="flex flex-1 items-center gap-2 overflow-hidden" onClick={(e) => e.stopPropagation()}>
@@ -65,7 +67,8 @@ export function NavItem({ href, icon: Icon, label, expanded, active, notebook, o
               <Icon size={18} strokeWidth={1.5} className="shrink-0" />
             )}
           </div>
-          <span className={`text-[13px] font-medium whitespace-nowrap transition-opacity duration-200 ${expanded ? "opacity-100" : "opacity-0"}`}>
+          <span
+            className={`text-[13px] font-medium whitespace-nowrap transition-opacity duration-200 ${expanded ? "opacity-100" : "opacity-0"}`}>
             {label}
           </span>
         </Link>

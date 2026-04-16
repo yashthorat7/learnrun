@@ -8,6 +8,7 @@ interface NotebookCtx {
   save: (nb: Notebook) => Promise<Notebook | undefined>;
   remove: (id: string) => Promise<void>;
   rename: (id: string, title: string) => Promise<void>;
+  updateNotebook: (id: string, updates: Partial<Notebook>) => Promise<void>;
 }
 interface UserCtx {
   user: UserProfile;
@@ -21,6 +22,7 @@ const NbCtx = createContext<NotebookCtx>({
   save: async () => undefined,
   remove: async () => {},
   rename: async () => {},
+  updateNotebook: async () => {},
 });
 const UsrCtx = createContext<UserCtx>({
   user: defaultUser,
@@ -101,6 +103,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       body: JSON.stringify({ id, title }),
     });
   }, []);
+  const updateNotebook = useCallback(async (id: string, updates: Partial<Notebook>) => {
+    setNotebooks((prev) => prev.map((n) => (n.id === id ? { ...n, ...updates } : n)));
+    await fetch("/api/notebooks", {
+      method: "PATCH",
+      headers: await headers(),
+      body: JSON.stringify({ id, ...updates }),
+    });
+  }, []);
   const logout = useCallback(async () => {
     await supabase.auth.signOut();
   }, []);
@@ -113,7 +123,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     await supabase.auth.signOut();
   }, []);
   return (
-    <NbCtx.Provider value={{ notebooks, isLoading, save, remove, rename }}>
+    <NbCtx.Provider value={{ notebooks, isLoading, save, remove, rename, updateNotebook }}>
       <UsrCtx.Provider value={{ user, logout, deleteAccount }}>{children}</UsrCtx.Provider>
     </NbCtx.Provider>
   );

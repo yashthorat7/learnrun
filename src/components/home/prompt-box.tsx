@@ -65,11 +65,7 @@ export function PromptBox({ value, onChange, onSubmit, isLoading }: Props) {
     setDragOver(false);
     Array.from(e.dataTransfer.files).forEach(addFile);
   };
-  const borderClass = overLimit
-    ? "border-red-400"
-    : dragOver
-      ? "border-neutral-400"
-      : "border-neutral-200";
+  const borderClass = overLimit ? "border-red-400" : dragOver ? "border-neutral-400" : "border-neutral-200";
   return (
     <div
       onDragOver={(e) => {
@@ -89,12 +85,16 @@ export function PromptBox({ value, onChange, onSubmit, isLoading }: Props) {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <Tooltip content="Attach File">
-            <button onClick={() => fileRef.current?.click()} className={`flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 transition-all hover:bg-neutral-50 hover:text-neutral-900 ${animations.scaleOnClick}`}>
+            <button
+              onClick={() => fileRef.current?.click()}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 transition-all hover:bg-neutral-50 hover:text-neutral-900 ${animations.scaleOnClick}`}>
               <Paperclip size={18} strokeWidth={1.5} />
             </button>
           </Tooltip>
           <Tooltip content={isPublic ? "Public" : "Private"}>
-            <button onClick={() => setIsPublic(!isPublic)} className={`flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 transition-all hover:bg-neutral-50 hover:text-neutral-900 ${animations.scaleOnClick}`}>
+            <button
+              onClick={() => setIsPublic(!isPublic)}
+              className={`flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 transition-all hover:bg-neutral-50 hover:text-neutral-900 ${animations.scaleOnClick}`}>
               {isPublic ? <Globe size={18} strokeWidth={1.5} /> : <Lock size={18} strokeWidth={1.5} />}
             </button>
           </Tooltip>
@@ -105,7 +105,7 @@ export function PromptBox({ value, onChange, onSubmit, isLoading }: Props) {
               <span className="truncate">{f.name}</span>
               <button
                 onClick={() => setFiles((prev) => prev.filter((x) => x !== f))}
-                className={`absolute right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white opacity-0 transition-all duration-150 hover:bg-neutral-100 active:bg-neutral-200 group-hover:opacity-100 ${animations.scaleOnClick}`}>
+                className={`absolute right-1.5 flex h-6 w-6 items-center justify-center rounded-full bg-white opacity-0 transition-all duration-150 group-hover:opacity-100 hover:bg-neutral-100 active:bg-neutral-200 ${animations.scaleOnClick}`}>
                 <X size={10} strokeWidth={2} />
               </button>
             </div>
@@ -114,11 +114,18 @@ export function PromptBox({ value, onChange, onSubmit, isLoading }: Props) {
         <button
           onClick={handleSubmit}
           disabled={isLoading || (!value.trim() && files.length === 0)}
-          className={`flex h-10 items-center justify-center rounded-full px-5 text-sm font-medium transition-all duration-200 disabled:bg-neutral-100 disabled:text-neutral-400 enabled:bg-neutral-900 enabled:text-white enabled:hover:bg-neutral-800 ${animations.scaleOnClick}`}>
+          className={`flex h-10 items-center justify-center rounded-full px-5 text-sm font-medium transition-all duration-200 enabled:bg-neutral-900 enabled:text-white enabled:hover:bg-neutral-800 disabled:bg-neutral-100 disabled:text-neutral-400 ${animations.scaleOnClick}`}>
           {isLoading ? "Generating..." : "Generate"}
         </button>
       </div>
-      <input ref={fileRef} type="file" accept={ACCEPT} multiple onChange={(e) => Array.from(e.target.files || []).forEach(addFile)} className="hidden" />
+      <input
+        ref={fileRef}
+        type="file"
+        accept={ACCEPT}
+        multiple
+        onChange={(e) => Array.from(e.target.files || []).forEach(addFile)}
+        className="hidden"
+      />
     </div>
   );
 }

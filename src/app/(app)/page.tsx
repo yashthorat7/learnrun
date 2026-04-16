@@ -54,7 +54,7 @@ export default function Home() {
     const saved = await save(nb);
     if (saved) {
       toast("Notebook saved");
-      router.push(`/workspace/${saved.id}/game`);
+      router.push(`/game/${saved.id}`);
     } else {
       setLoading(false);
       toast("Failed to save");
@@ -73,7 +73,8 @@ export default function Home() {
     }
   }, [isLoggedIn, pending]);
   return (
-    <div className={`flex flex-1 flex-col items-center justify-center ${!show ? "px-4 text-center" : "w-full overflow-y-auto py-20"}`}>
+    <div
+      className={`flex flex-1 flex-col items-center justify-center ${!show ? "px-4 text-center" : "w-full overflow-y-auto py-20"}`}>
       {!show ? (
         <>
           <Hero />
@@ -87,7 +88,8 @@ export default function Home() {
             selectedGame={nb?.selectedGame || "Racing"}
             onGameChange={(g) => nb && setNb({ ...nb, selectedGame: g })}
           />
-          <div className={`flex w-full items-center justify-between ${loading ? "pointer-events-none opacity-50" : ""}`}>
+          <div
+            className={`flex w-full items-center justify-between ${loading ? "pointer-events-none opacity-50" : ""}`}>
             <button
               onClick={() => setShow(false)}
               className={`flex h-10 items-center gap-2 rounded-xl border border-neutral-200 bg-white px-4 text-sm font-medium text-neutral-600 transition-colors duration-200 hover:bg-neutral-50 ${animations.scaleOnClick}`}>

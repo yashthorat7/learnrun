@@ -21,14 +21,19 @@ export function toNotebookPublic(row: Partial<NotebookRow>): PublicNotebook {
   };
 }
 
-export function toNotebookFull(row: NotebookRow): Notebook {
+export function stripProgress(topics: Topic[]): Topic[] {
+  return topics.map((t) => ({ ...t, completed: [] }));
+}
+
+export function toNotebookFull(row: NotebookRow, viewerEmail?: string): Notebook {
+  const isOwner = !viewerEmail || row.user_email === viewerEmail;
   return {
     id: row.id,
     title: row.title,
     emoji: row.emoji,
     isPublic: row.is_public,
     prompt: row.prompt,
-    topics: row.topics,
+    topics: isOwner ? row.topics : stripProgress(row.topics),
     selectedGame: row.selected_game,
     createdAt: row.created_at,
   };

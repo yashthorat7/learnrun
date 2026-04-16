@@ -9,10 +9,10 @@ interface Props {
 export function Modal({ open, onClose, children }: Props) {
   if (!open) return null;
   return (
-    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/20" onClick={onClose}>
+    <div className="fixed inset-0 z-[90] flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
       <div
         onClick={(e) => e.stopPropagation()}
-        className={`${animations.zoomIn} w-full max-w-sm rounded-2xl border border-neutral-200 bg-white p-6`}>
+        className={`${animations.zoomIn} overflow-hidden rounded-3xl border border-neutral-200 bg-white p-6 shadow-2xl`}>
         {children}
       </div>
     </div>

@@ -29,17 +29,26 @@ export function Sidebar() {
         expanded ? "w-48" : "w-[60px]"
       }`}>
       <div className="flex flex-col gap-1 p-2">
-        <Link href="/" className="group flex h-10 items-center gap-2 rounded-xl px-2 transition-colors duration-200 hover:bg-neutral-50">
+        <Link
+          href="/"
+          className="group flex h-10 items-center gap-2 rounded-xl px-2 transition-colors duration-200 hover:bg-neutral-50">
           <img src="/icon.png" alt="LearnRun" className="h-6 w-6 shrink-0 object-cover" />
           <span
-            className={`bg-gradient-to-r from-neutral-950 via-neutral-500 to-neutral-950 bg-clip-text text-[13px] font-bold whitespace-nowrap text-transparent transition-opacity duration-200 ${
+            className={`text-[14px] font-bold whitespace-nowrap text-neutral-900 transition-opacity duration-200 ${
               expanded ? "opacity-100" : "opacity-0"
             }`}>
             LearnRun
           </span>
         </Link>
         {nav.map((item) => (
-          <NavItem key={item.label} href={item.href} icon={item.icon} label={item.label} expanded={expanded} active={pathname === item.href} />
+          <NavItem
+            key={item.label}
+            href={item.href}
+            icon={item.icon}
+            label={item.label}
+            expanded={expanded}
+            active={pathname === item.href}
+          />
         ))}
       </div>
       <div className="h-px bg-neutral-200" />
@@ -49,25 +58,27 @@ export function Sidebar() {
             <SkeletonNavItem />
             <SkeletonNavItem />
           </>
-        ) : notebooks.slice(0, 20).map((nb) => (
-              <NavItem
-                key={nb.id}
-                href={`/workspace/${nb.id}`}
-                icon={nb.emoji}
-                label={nb.title}
-                expanded={expanded}
-                active={pathname === `/workspace/${nb.id}`}
-                notebook
-                onRename={(title) => {
-                  rename(nb.id, title);
-                  toast("Renamed");
-                }}
-                onDelete={() => {
-                  remove(nb.id);
-                  toast("Deleted");
-                }}
-              />
-        ))}
+        ) : (
+          notebooks.slice(0, 20).map((nb) => (
+            <NavItem
+              key={nb.id}
+              href={`/workspace/${nb.id}`}
+              icon={nb.emoji}
+              label={nb.title}
+              expanded={expanded}
+              active={pathname === `/workspace/${nb.id}`}
+              notebook
+              onRename={(title) => {
+                rename(nb.id, title);
+                toast("Renamed");
+              }}
+              onDelete={() => {
+                remove(nb.id);
+                toast("Deleted");
+              }}
+            />
+          ))
+        )}
       </nav>
       <div className="h-px bg-neutral-200" />
       <div className="p-2">
@@ -81,7 +92,8 @@ export function Sidebar() {
               <User size={16} strokeWidth={1.5} />
             )}
           </div>
-          <span className={`text-[13px] font-medium whitespace-nowrap transition-opacity duration-200 ${expanded ? "opacity-100" : "opacity-0"}`}>
+          <span
+            className={`text-[13px] font-medium whitespace-nowrap transition-opacity duration-200 ${expanded ? "opacity-100" : "opacity-0"}`}>
             {isLoggedIn ? "Profile" : "Sign In"}
           </span>
         </button>

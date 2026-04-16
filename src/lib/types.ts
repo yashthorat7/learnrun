@@ -2,6 +2,7 @@ import { LucideIcon } from "lucide-react";
 export interface Topic {
   title: string;
   subtopics: string[];
+  completed?: string[];
 }
 export interface Notebook {
   id: string;

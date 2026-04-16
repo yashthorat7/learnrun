@@ -2,8 +2,8 @@ import { badges } from "@/lib/constants/badges";
 import { Card, Tooltip } from "@/components/ui";
 export function BadgesWidget() {
   return (
-    <Card className="flex h-full flex-col p-4">
-      <h2 className="mb-4 text-[10px] font-bold text-neutral-400 uppercase">Badges</h2>
+    <Card className="flex h-full flex-col p-4 shadow-sm transition-all hover:border-neutral-300">
+      <h2 className="mb-4 text-[13px] font-bold text-neutral-900">Badges</h2>
       <div className="flex flex-wrap gap-3">
         {badges.map((b) => (
           <Tooltip key={b.id} content={`${b.label} — ${b.level}`}>

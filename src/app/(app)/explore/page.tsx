@@ -51,7 +51,10 @@ export default function ExplorePage() {
           {TABS.map((t) => (
             <button
               key={t}
-              onClick={() => { setTab(t); setPage(1); }}
+              onClick={() => {
+                setTab(t);
+                setPage(1);
+              }}
               className={`rounded-xl border px-4 py-2 text-[13px] font-medium transition-all active:scale-[0.98] ${
                 tab === t
                   ? "border-neutral-900 bg-neutral-900 text-white"
