@@ -27,30 +27,10 @@ export function isOnFootpath(wx: number, wz: number, blocks: WorldGrid): boolean
           centerZ += (sdz / G) * shift;
         }
 
-        let fpW = totalW;
-        let fpD = totalD;
-        let offX = 0;
-        let offZ = 0;
-        for (const side of roadSides) {
-          if (side === "w") {
-            fpD -= FOOTPATH_WIDTH;
-            offZ += FOOTPATH_WIDTH / 2;
-          } else if (side === "s") {
-            fpD -= FOOTPATH_WIDTH;
-            offZ -= FOOTPATH_WIDTH / 2;
-          } else if (side === "a") {
-            fpW -= FOOTPATH_WIDTH;
-            offX += FOOTPATH_WIDTH / 2;
-          } else if (side === "d") {
-            fpW -= FOOTPATH_WIDTH;
-            offX -= FOOTPATH_WIDTH / 2;
-          }
-        }
-
-        const fpMinX = centerX + offX - fpW / 2;
-        const fpMaxX = centerX + offX + fpW / 2;
-        const fpMinZ = centerZ + offZ - fpD / 2;
-        const fpMaxZ = centerZ + offZ + fpD / 2;
+        const fpMinX = centerX - totalW / 2;
+        const fpMaxX = centerX + totalW / 2;
+        const fpMinZ = centerZ - totalD / 2;
+        const fpMaxZ = centerZ + totalD / 2;
 
         if (wx >= fpMinX && wx <= fpMaxX && wz >= fpMinZ && wz <= fpMaxZ) return true;
       }

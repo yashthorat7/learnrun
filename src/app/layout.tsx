@@ -9,6 +9,9 @@ const mulish = Mulish({ subsets: ["latin"], display: "swap" });
 export const metadata: Metadata = {
   title: "LearnRun",
   description: "Accelerate your learning journey.",
+  icons: {
+    icon: "/icon.png",
+  },
 };
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

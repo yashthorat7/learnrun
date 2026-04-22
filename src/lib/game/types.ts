@@ -21,3 +21,37 @@ export interface QuestionData {
   };
   correctTurn: "left" | "forward" | "right";
 }
+export interface CarState {
+  x: number;
+  z: number;
+  angle: number;
+  speed: number;
+  keys: Record<string, boolean>;
+  lastBlockX: number;
+  lastBlockZ: number;
+  lastHeading: Direction;
+  tiltX: number;
+  tiltZ: number;
+  turnVel: number;
+  pitchVel: number;
+  rollVel: number;
+  wheelRot: number;
+  y: number;
+  driftVel: number;
+  onFootpath: boolean;
+  lastOnFootpath: boolean;
+  inStation: boolean;
+  lastLogicX: number;
+  lastLogicZ: number;
+  blockingVal: number | null;
+  blockingAxis: "x" | "z" | null;
+  blockingDir: number | null;
+  blockingOrthoMin: number | null;
+  blockingOrthoMax: number | null;
+  pendingSealVal: number | null;
+  pendingSealAxis: "x" | "z" | null;
+  pendingSealDir: number | null;
+  pendingSealOrthoMin: number | null;
+  pendingSealOrthoMax: number | null;
+  stuckTime?: number;
+}
