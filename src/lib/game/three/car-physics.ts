@@ -96,7 +96,8 @@ export function updateCarPhysics(s: CarState, dt: number, roadBlocks: WorldGrid,
       const bz = Math.round(s.z / G) * G;
       for (let dx = -2; dx <= 2; dx++) {
         for (let dz = -2; dz <= 2; dz++) {
-          const cx = bx + dx * G, cz = bz + dz * G;
+          const cx = bx + dx * G,
+            cz = bz + dz * G;
           const data = roadBlocks[`${cx},${cz}`];
           if (data && data.type !== "side") {
             const dist = (cx - s.x) ** 2 + (cz - s.z) ** 2;

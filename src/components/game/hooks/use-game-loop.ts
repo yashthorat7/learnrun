@@ -5,53 +5,114 @@ import { Direction, WorldGrid, CarState } from "@/lib/game/types";
 import { toCardinal } from "@/lib/game/three/physics";
 import { updateCarPhysics, updateCamera } from "@/lib/game/three/car-physics";
 
-interface LoopRefs { roadBlocks: WorldGrid; spawnRoadSegment: (x: number, y: number, dir: Direction) => void; onBlockChange: (bx: number, by: number) => void; onHeadingChange: (h: Direction) => void; isPaused: boolean; }
+interface LoopRefs {
+  roadBlocks: WorldGrid;
+  spawnRoadSegment: (x: number, y: number, dir: Direction) => void;
+  onBlockChange: (bx: number, by: number) => void;
+  onHeadingChange: (h: Direction) => void;
+  isPaused: boolean;
+}
 
-export function useGameLoop(stateRef: MutableRefObject<CarState>, refs: MutableRefObject<LoopRefs>, three: { renderer: THREE.WebGLRenderer | null, scene: THREE.Scene | null, camera: THREE.PerspectiveCamera | null, sun: THREE.DirectionalLight | null, car: THREE.Object3D | null }, targets: { camTarget: THREE.Vector3, camPos: THREE.Vector3 }) {
+export function useGameLoop(
+  stateRef: MutableRefObject<CarState>,
+  refs: MutableRefObject<LoopRefs>,
+  three: {
+    renderer: THREE.WebGLRenderer | null;
+    scene: THREE.Scene | null;
+    camera: THREE.PerspectiveCamera | null;
+    sun: THREE.DirectionalLight | null;
+    car: THREE.Object3D | null;
+  },
+  targets: { camTarget: THREE.Vector3; camPos: THREE.Vector3 },
+) {
   useEffect(() => {
-    let animId: number, lastTime = performance.now();
+    let animId: number,
+      lastTime = performance.now();
     const tick = (now: number) => {
-      const dt = Math.min((now - lastTime) / 1000, 0.05); lastTime = now;
-      const s = stateRef.current, r = refs.current;
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const s = stateRef.current,
+        r = refs.current;
       updateCarPhysics(s, dt, r.roadBlocks, r.isPaused);
       window.dispatchEvent(new CustomEvent("car-move", { detail: { x: s.x, z: s.z } }));
       if (three.car) {
-        three.car.position.set(s.x, s.y, s.z); three.car.rotation.y = -(s.angle * Math.PI) / 180;
+        three.car.position.set(s.x, s.y, s.z);
+        three.car.rotation.y = -(s.angle * Math.PI) / 180;
         const inner = three.car.children[0];
         if (inner) {
-          inner.rotation.x = s.tiltX; inner.rotation.z = s.tiltZ;
+          inner.rotation.x = s.tiltX;
+          inner.rotation.z = s.tiltZ;
           const steer = (s.turnVel / 360) * 0.45;
-          [0,1].forEach(i => { const w = inner.getObjectByName(`wheel_${i}`); if(w) { w.rotation.y = steer; w.rotation.z = 0; } });
-          [0,1,2,3].forEach(i => { const w = inner.getObjectByName(`wheel_${i}`); if(w) w.rotation.x = s.wheelRot; });
+          [0, 1].forEach((i) => {
+            const w = inner.getObjectByName(`wheel_${i}`);
+            if (w) {
+              w.rotation.y = steer;
+              w.rotation.z = 0;
+            }
+          });
+          [0, 1, 2, 3].forEach((i) => {
+            const w = inner.getObjectByName(`wheel_${i}`);
+            if (w) w.rotation.x = s.wheelRot;
+          });
         }
       }
-      const lx = Math.round(s.x / G) * G, lz = Math.round(s.z / G) * G, h = toCardinal(s.angle);
+      const lx = Math.round(s.x / G) * G,
+        lz = Math.round(s.z / G) * G,
+        h = toCardinal(s.angle);
       if (lx !== s.lastLogicX || lz !== s.lastLogicZ || h !== s.lastHeading) {
         if (lx !== s.lastLogicX || lz !== s.lastLogicZ) {
-          const dx = lx - s.lastLogicX, dz = lz - s.lastLogicZ;
-          s.pendingSealAxis = dx !== 0 ? "x" : "z"; s.pendingSealVal = dx !== 0 ? (lx + s.lastLogicX) / 2 : (lz + s.lastLogicZ) / 2;
-          s.pendingSealDir = (dx !== 0 ? dx : dz) > 0 ? -1 : 1; s.pendingSealOrthoMin = (dx !== 0 ? lz : lx) - 5.0 * G; s.pendingSealOrthoMax = (dx !== 0 ? lz : lx) + 5.0 * G;
-          s.lastLogicX = lx; s.lastLogicZ = lz; r.onBlockChange(lx, lz);
+          const dx = lx - s.lastLogicX,
+            dz = lz - s.lastLogicZ;
+          s.pendingSealAxis = dx !== 0 ? "x" : "z";
+          s.pendingSealVal = dx !== 0 ? (lx + s.lastLogicX) / 2 : (lz + s.lastLogicZ) / 2;
+          s.pendingSealDir = (dx !== 0 ? dx : dz) > 0 ? -1 : 1;
+          s.pendingSealOrthoMin = (dx !== 0 ? lz : lx) - 5.0 * G;
+          s.pendingSealOrthoMax = (dx !== 0 ? lz : lx) + 5.0 * G;
+          s.lastLogicX = lx;
+          s.lastLogicZ = lz;
+          r.onBlockChange(lx, lz);
           const block = r.roadBlocks[`${lx},${lz}`];
           if (block?.type === "arrow" && block.dir) {
-            const { dx: adx, dy: ady } = DIR_MAP[block.dir]; let hasJ = false;
-            for (let i = 1; i <= 15; i++) if (["plus", "star"].includes(r.roadBlocks[`${lx+adx*i},${lz+ady*i}`]?.type)) { hasJ = true; break; }
+            const { dx: adx, dy: ady } = DIR_MAP[block.dir];
+            let hasJ = false;
+            for (let i = 1; i <= 15; i++)
+              if (["plus", "star"].includes(r.roadBlocks[`${lx + adx * i},${lz + ady * i}`]?.type)) {
+                hasJ = true;
+                break;
+              }
             if (!hasJ) r.spawnRoadSegment(lx, lz, block.dir);
           }
         }
-        if (h !== s.lastHeading) { s.lastHeading = h; r.onHeadingChange(h); }
+        if (h !== s.lastHeading) {
+          s.lastHeading = h;
+          r.onHeadingChange(h);
+        }
       }
       if (s.pendingSealAxis) {
-        const v = s.pendingSealAxis === "x" ? s.x : s.z, off = (s.pendingSealAxis === "x" ? 9 : 14) * 0.45, edge = v + (s.pendingSealDir === 1 ? off : -off);
-        if ((s.pendingSealDir === 1 && edge < s.pendingSealVal!) || (s.pendingSealDir === -1 && edge > s.pendingSealVal!)) {
-          s.blockingAxis = s.pendingSealAxis; s.blockingVal = s.pendingSealVal; s.blockingDir = s.pendingSealDir; s.blockingOrthoMin = s.pendingSealOrthoMin; s.blockingOrthoMax = s.pendingSealOrthoMax; s.pendingSealAxis = null;
+        const v = s.pendingSealAxis === "x" ? s.x : s.z,
+          off = (s.pendingSealAxis === "x" ? 9 : 14) * 0.45,
+          edge = v + (s.pendingSealDir === 1 ? off : -off);
+        if (
+          (s.pendingSealDir === 1 && edge < s.pendingSealVal!) ||
+          (s.pendingSealDir === -1 && edge > s.pendingSealVal!)
+        ) {
+          s.blockingAxis = s.pendingSealAxis;
+          s.blockingVal = s.pendingSealVal;
+          s.blockingDir = s.pendingSealDir;
+          s.blockingOrthoMin = s.pendingSealOrthoMin;
+          s.blockingOrthoMax = s.pendingSealOrthoMax;
+          s.pendingSealAxis = null;
         }
       }
       if (three.camera) updateCamera(s, three.camera, targets.camTarget, targets.camPos);
-      if (three.sun) { three.sun.position.set(s.x + G * 6, G * 10, s.z + G * 8); three.sun.target.position.set(s.x, 0, s.z); }
+      if (three.sun) {
+        three.sun.position.set(s.x + G * 6, G * 10, s.z + G * 8);
+        three.sun.target.position.set(s.x, 0, s.z);
+      }
       if (three.renderer && three.scene && three.camera) three.renderer.render(three.scene, three.camera);
       animId = requestAnimationFrame(tick);
     };
-    animId = requestAnimationFrame(tick); return () => cancelAnimationFrame(animId);
+    animId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animId);
   }, [three, stateRef, refs, targets]);
 }

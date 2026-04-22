@@ -2,14 +2,28 @@ import { GRID_SIZE as G, BUILDING_GAP, INTER_BUILDING_GAP, FOOTPATH_WIDTH } from
 import { Direction } from "@/lib/game/types";
 
 export function getBuildingLayout(span: number, spanDir: Direction, roadSides: Direction[]) {
-  const footprint = G - BUILDING_GAP, isZ = spanDir === "w" || spanDir === "s";
-  const totalW = isZ ? footprint : footprint + (span - 1) * G, totalD = isZ ? footprint + (span - 1) * G : footprint;
-  let towerW = totalW - INTER_BUILDING_GAP * 2, towerD = totalD - INTER_BUILDING_GAP * 2, offX = 0, offZ = 0;
-  roadSides.forEach(s => {
-    if (s === "w") { towerD -= FOOTPATH_WIDTH; offZ += FOOTPATH_WIDTH / 2; }
-    else if (s === "s") { towerD -= FOOTPATH_WIDTH; offZ -= FOOTPATH_WIDTH / 2; }
-    else if (s === "a") { towerW -= FOOTPATH_WIDTH; offX += FOOTPATH_WIDTH / 2; }
-    else if (s === "d") { towerW -= FOOTPATH_WIDTH; offX -= FOOTPATH_WIDTH / 2; }
+  const footprint = G - BUILDING_GAP,
+    isZ = spanDir === "w" || spanDir === "s";
+  const totalW = isZ ? footprint : footprint + (span - 1) * G,
+    totalD = isZ ? footprint + (span - 1) * G : footprint;
+  let towerW = totalW - INTER_BUILDING_GAP * 2,
+    towerD = totalD - INTER_BUILDING_GAP * 2,
+    offX = 0,
+    offZ = 0;
+  roadSides.forEach((s) => {
+    if (s === "w") {
+      towerD -= FOOTPATH_WIDTH;
+      offZ += FOOTPATH_WIDTH / 2;
+    } else if (s === "s") {
+      towerD -= FOOTPATH_WIDTH;
+      offZ -= FOOTPATH_WIDTH / 2;
+    } else if (s === "a") {
+      towerW -= FOOTPATH_WIDTH;
+      offX += FOOTPATH_WIDTH / 2;
+    } else if (s === "d") {
+      towerW -= FOOTPATH_WIDTH;
+      offX -= FOOTPATH_WIDTH / 2;
+    }
   });
   return { totalW, totalD, towerW, towerD, offX, offZ };
 }
