@@ -69,7 +69,6 @@ export function PromptBox({ value, onChange, onSubmit, isLoading }: Props) {
       prompt = prompt ? `${prompt}\n\n${texts.join("\n\n")}` : texts.join("\n\n");
       clearFiles();
     }
-    onChange("");
     onSubmit(prompt, isPublic);
   };
 
