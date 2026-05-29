@@ -19,7 +19,7 @@ export async function POST(req: NextRequest) {
 
     const text = completion.choices[0]?.message?.content || "{}";
     return NextResponse.json(JSON.parse(text));
-  } catch (error: any) {
+  } catch {
     return NextResponse.json({ error: "Generation failed" }, { status: 500 });
   }
 }

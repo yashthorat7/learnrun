@@ -4,7 +4,7 @@ import { toNotebookPublic, toNotebookFull, toNotebookRow } from "@/lib/api/trans
 import { supabaseServer } from "@/lib/supabase/server";
 import { Notebook, PublicNotebook } from "@/lib/types";
 
-export async function GET(req: NextRequest): Promise<NextResponse<any>> {
+export async function GET(req: NextRequest): Promise<NextResponse> {
   const { searchParams } = new URL(req.url);
   const user = await getAuthUser(req);
   const id = searchParams.get("id");
