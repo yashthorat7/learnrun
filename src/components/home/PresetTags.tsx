@@ -6,7 +6,7 @@ export function PresetTags({ onSelect }: { onSelect: (p: string) => void }) {
         <button
           key={p}
           onClick={() => onSelect(p)}
-          className="rounded-full border border-neutral-200 bg-white/60 px-4 py-2 text-sm text-neutral-500 transition-colors duration-200 hover:text-neutral-900">
+          className="rounded-full border border-neutral-200 bg-white/60 px-4 py-2 text-sm text-neutral-700 transition-colors duration-200 hover:text-neutral-900">
           {p}
         </button>
       ))}

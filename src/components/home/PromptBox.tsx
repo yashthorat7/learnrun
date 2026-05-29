@@ -1,10 +1,10 @@
 "use client";
 import React, { useState, useRef } from "react";
-import { useAuth } from "@/components/auth/provider";
+import { useAuth } from "@/components/auth/Provider";
 import { useSubmitAnimation, SubmitState } from "./hooks/use-prompt-animation";
 import { useFileHandler } from "./hooks/use-file-handler";
-import { Shockwave, PromptStyles } from "./shockwave";
-import { PromptControls } from "./prompt-controls";
+import { Shockwave, PromptStyles } from "./Shockwave";
+import { PromptControls } from "./PromptControls";
 
 interface Props {
   value: string;

@@ -18,11 +18,31 @@ interface Props {
 
 export function ThreeCanvas({ roadBlocks, onBlockChange, onHeadingChange, spawnRoadSegment, isPaused }: Props) {
   const mountRef = useRef<HTMLDivElement>(null),
-    { rendererRef, sceneRef, cameraRef, sunLightRef, carMeshRef } = useThreeSetup(mountRef);
+    { rendererRef, sceneRef, cameraRef, sunLightRef, carMeshRef, initialized } = useThreeSetup(mountRef);
   const keys = useKeyboard(isPaused),
     meshMapRef = useRef(new Map<string, THREE.Object3D>()),
     camTargetRef = useRef(new THREE.Vector3()),
     camPosRef = useRef(new THREE.Vector3());
+
+  const threeRef = useRef({
+    renderer: null as THREE.WebGLRenderer | null,
+    scene: null as THREE.Scene | null,
+    camera: null as THREE.PerspectiveCamera | null,
+    sun: null as THREE.DirectionalLight | null,
+    car: null as THREE.Object3D | null,
+  });
+  threeRef.current = {
+    renderer: rendererRef.current,
+    scene: sceneRef.current,
+    camera: cameraRef.current,
+    sun: sunLightRef.current,
+    car: carMeshRef.current,
+  };
+
+  const targetsRef = useRef({
+    camTarget: camTargetRef.current,
+    camPos: camPosRef.current,
+  });
   const stateRef = useRef<CarState>({
     x: 0,
     z: -G,
@@ -59,19 +79,8 @@ export function ThreeCanvas({ roadBlocks, onBlockChange, onHeadingChange, spawnR
   const refs = useRef({ roadBlocks, spawnRoadSegment, onBlockChange, onHeadingChange, isPaused });
   refs.current = { roadBlocks, spawnRoadSegment, onBlockChange, onHeadingChange, isPaused };
 
-  useSceneSync(sceneRef, roadBlocks, meshMapRef);
-  useGameLoop(
-    stateRef,
-    refs,
-    {
-      renderer: rendererRef.current,
-      scene: sceneRef.current,
-      camera: cameraRef.current,
-      sun: sunLightRef.current,
-      car: carMeshRef.current,
-    },
-    { camTarget: camTargetRef.current, camPos: camPosRef.current },
-  );
+  useSceneSync(sceneRef.current, roadBlocks, meshMapRef);
+  useGameLoop(stateRef, refs, threeRef, targetsRef);
 
   return <div ref={mountRef} className="absolute inset-0 h-full w-full" style={{ touchAction: "none" }} />;
 }

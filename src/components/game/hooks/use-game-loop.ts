@@ -16,14 +16,14 @@ interface LoopRefs {
 export function useGameLoop(
   stateRef: MutableRefObject<CarState>,
   refs: MutableRefObject<LoopRefs>,
-  three: {
+  threeRef: MutableRefObject<{
     renderer: THREE.WebGLRenderer | null;
     scene: THREE.Scene | null;
     camera: THREE.PerspectiveCamera | null;
     sun: THREE.DirectionalLight | null;
     car: THREE.Object3D | null;
-  },
-  targets: { camTarget: THREE.Vector3; camPos: THREE.Vector3 },
+  }>,
+  targetsRef: MutableRefObject<{ camTarget: THREE.Vector3; camPos: THREE.Vector3 }>,
 ) {
   useEffect(() => {
     let animId: number,
@@ -35,10 +35,14 @@ export function useGameLoop(
         r = refs.current;
       updateCarPhysics(s, dt, r.roadBlocks, r.isPaused);
       window.dispatchEvent(new CustomEvent("car-move", { detail: { x: s.x, z: s.z } }));
-      if (three.car) {
-        three.car.position.set(s.x, s.y, s.z);
-        three.car.rotation.y = -(s.angle * Math.PI) / 180;
-        const inner = three.car.children[0];
+
+      const { renderer, scene, camera, sun, car } = threeRef.current;
+      const { camTarget, camPos } = targetsRef.current;
+
+      if (car) {
+        car.position.set(s.x, s.y, s.z);
+        car.rotation.y = -(s.angle * Math.PI) / 180;
+        const inner = car.children[0];
         if (inner) {
           inner.rotation.x = s.tiltX;
           inner.rotation.z = s.tiltZ;
@@ -104,15 +108,15 @@ export function useGameLoop(
           s.pendingSealAxis = null;
         }
       }
-      if (three.camera) updateCamera(s, three.camera, targets.camTarget, targets.camPos);
-      if (three.sun) {
-        three.sun.position.set(s.x + G * 6, G * 10, s.z + G * 8);
-        three.sun.target.position.set(s.x, 0, s.z);
+      if (camera) updateCamera(s, camera, camTarget, camPos);
+      if (sun) {
+        sun.position.set(s.x + G * 6, G * 10, s.z + G * 8);
+        sun.target.position.set(s.x, 0, s.z);
       }
-      if (three.renderer && three.scene && three.camera) three.renderer.render(three.scene, three.camera);
+      if (renderer && scene && camera) renderer.render(scene, camera);
       animId = requestAnimationFrame(tick);
     };
     animId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animId);
-  }, [three, stateRef, refs, targets]);
+  }, [threeRef, stateRef, refs, targetsRef]);
 }

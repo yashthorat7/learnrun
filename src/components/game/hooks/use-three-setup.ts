@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
 import { createRenderer, createScene, createCamera, createLighting } from "@/lib/game/three/scene";
 import { buildCarMesh } from "@/lib/game/three/car";
@@ -9,6 +9,7 @@ export function useThreeSetup(mountRef: React.RefObject<HTMLDivElement | null>) 
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
   const sunLightRef = useRef<THREE.DirectionalLight | null>(null);
   const carMeshRef = useRef<THREE.Group | null>(null);
+  const [initialized, setInitialized] = useState(false);
 
   useEffect(() => {
     const mount = mountRef.current;
@@ -23,6 +24,7 @@ export function useThreeSetup(mountRef: React.RefObject<HTMLDivElement | null>) 
     const car = buildCarMesh();
     scene.add(car);
     carMeshRef.current = car;
+    setInitialized(true);
 
     const onResize = () => {
       const w = mount.clientWidth;
@@ -39,5 +41,5 @@ export function useThreeSetup(mountRef: React.RefObject<HTMLDivElement | null>) 
     };
   }, [mountRef]);
 
-  return { rendererRef, sceneRef, cameraRef, sunLightRef, carMeshRef };
+  return { rendererRef, sceneRef, cameraRef, sunLightRef, carMeshRef, initialized };
 }

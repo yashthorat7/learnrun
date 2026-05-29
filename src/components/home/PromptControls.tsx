@@ -34,7 +34,7 @@ export function PromptControls({
             type="button"
             onClick={() => fileRef.current?.click()}
             disabled={isLoading || isAnimating}
-            className={`flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 transition-all hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50 ${animations.scaleOnClick}`}>
+            className={`flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-600 transition-all hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50 ${animations.scaleOnClick}`}>
             <Paperclip size={18} strokeWidth={1.5} />
           </button>
         </Tooltip>
@@ -43,14 +43,14 @@ export function PromptControls({
             type="button"
             onClick={() => setIsPublic(!isPublic)}
             disabled={isLoading || isAnimating}
-            className={`flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-400 transition-all hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50 ${animations.scaleOnClick}`}>
+            className={`flex h-10 w-10 items-center justify-center rounded-full border border-neutral-200 text-neutral-600 transition-all hover:bg-neutral-50 hover:text-neutral-900 disabled:opacity-50 ${animations.scaleOnClick}`}>
             {isPublic ? <Globe size={18} strokeWidth={1.5} /> : <Lock size={18} strokeWidth={1.5} />}
           </button>
         </Tooltip>
         {files.map((f) => (
           <div
             key={f.name}
-            className="group relative flex h-10 w-32 items-center rounded-full border border-neutral-200 bg-white px-3 text-[12px] font-medium text-neutral-500 transition-colors duration-200 hover:border-neutral-300">
+            className="group relative flex h-10 w-32 items-center rounded-full border border-neutral-200 bg-white px-3 text-[12px] font-medium text-neutral-700 transition-colors duration-200 hover:border-neutral-300">
             <span className="truncate">{f.name}</span>
             <button
               type="button"
@@ -66,7 +66,7 @@ export function PromptControls({
         type="button"
         onClick={onSubmit}
         disabled={isLoading || isAnimating || !canSubmit}
-        className={`flex h-10 items-center justify-center rounded-full px-5 text-sm font-medium transition-all duration-200 enabled:bg-neutral-900 enabled:text-white enabled:hover:bg-neutral-800 disabled:bg-neutral-100 disabled:text-neutral-400 ${animations.scaleOnClick}`}>
+        className={`flex h-10 items-center justify-center rounded-full px-5 text-sm font-medium transition-all duration-200 enabled:bg-neutral-900 enabled:text-white enabled:hover:bg-neutral-800 disabled:bg-neutral-100 disabled:text-neutral-600 ${animations.scaleOnClick}`}>
         {isLoading ? "Generating..." : "Generate"}
       </button>
     </div>

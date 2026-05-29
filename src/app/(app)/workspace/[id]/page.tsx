@@ -6,16 +6,53 @@ import { useNotebooks } from "@/providers/store-provider";
 import { GAMES } from "@/lib/constants/games";
 import { useToast } from "@/components/ui";
 import { animations } from "@/lib/utils/animations";
-import { TopicList } from "@/components/ui/topic-list";
-import { Notebook, NotebookPage } from "@/components/ui/notebook";
+import { TopicList } from "@/components/ui/TopicList";
+import { Notebook, NotebookPage } from "@/components/ui/Notebook";
+import { Notebook as NotebookType } from "@/lib/types";
 
 export default function WorkspacePage() {
   const { id } = useParams<{ id: string }>();
   const router = useRouter();
-  const { notebooks, isLoading, remove } = useNotebooks();
+  const { notebooks, isLoading, remove, save } = useNotebooks();
   const { toast } = useToast();
   const searchParams = useSearchParams();
-  const notebook = notebooks.find((n) => n.id === id);
+  const [publicNotebook, setPublicNotebook] = useState<NotebookType | null>(null);
+  const [isFetching, setIsFetching] = useState(false);
+  const isOwner = notebooks.some((n) => n.id === id);
+  const notebook = notebooks.find((n) => n.id === id) || publicNotebook;
+
+  useEffect(() => {
+    if (!isLoading && !isOwner && !publicNotebook && !isFetching) {
+      setIsFetching(true);
+      fetch(`/api/notebooks?id=${id}`)
+        .then((res) => {
+          if (res.ok) return res.json();
+          throw new Error();
+        })
+        .then((data) => {
+          setPublicNotebook(data);
+          setIsFetching(false);
+        })
+        .catch(() => setIsFetching(false));
+    }
+  }, [id, isLoading, isOwner, publicNotebook, isFetching]);
+
+  const handleClone = async () => {
+    if (!notebook) return;
+    const cloned = {
+      ...notebook,
+      id: Date.now().toString(36),
+      isPublic: false,
+      createdAt: new Date().toISOString(),
+    };
+    const saved = await save(cloned);
+    if (saved) {
+      toast("Notebook added to your workspace!");
+      router.push(`/workspace/${saved.id}`);
+    } else {
+      toast("Sign in to save this notebook");
+    }
+  };
 
   const handleStart = (chapterIdx?: number) => {
     const base = `/game/${id}`;
@@ -60,7 +97,7 @@ export default function WorkspacePage() {
 
   return (
     <div className="flex w-full flex-1 flex-col items-center justify-center overflow-y-auto px-4 py-20">
-      <Notebook>
+      <Notebook title={notebook?.title}>
         <NotebookPage title={notebook?.title} side="left">
           <TopicList topics={notebook.topics} onStartChapter={handleStart} />
         </NotebookPage>
@@ -72,13 +109,13 @@ export default function WorkspacePage() {
               <div className="mb-1 flex items-end gap-2">
                 <span className="text-5xl leading-none font-light text-neutral-900">{progress.percent}%</span>
               </div>
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-50">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200">
                 <div
-                  className="h-full bg-neutral-200 transition-all duration-1000 ease-in-out"
+                  className="h-full bg-neutral-600 transition-all duration-1000 ease-in-out"
                   style={{ width: `${progress.percent}%` }}
                 />
               </div>
-              <div className="flex justify-between text-[13px] text-neutral-400">
+              <div className="flex justify-between text-[13px] text-neutral-600">
                 <span>
                   {progress.completedTopics} / {progress.totalTopics} Chapters
                 </span>
@@ -92,21 +129,21 @@ export default function WorkspacePage() {
               <div className="text-[15px] font-bold text-neutral-900">Controls</div>
               <div className="flex flex-col gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-100 text-neutral-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600">
                     <Keyboard size={14} />
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[13px] font-medium text-neutral-700">W / S</span>
-                    <span className="text-[12px] text-neutral-400">Acceleration / Brake</span>
+                    <span className="text-[12px] text-neutral-600">Acceleration / Brake</span>
                   </div>
                 </div>
                 <div className="flex items-center gap-3">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-100 text-neutral-400">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-neutral-300 text-neutral-600">
                     <Car size={14} />
                   </div>
                   <div className="flex flex-col">
                     <span className="text-[13px] font-medium text-neutral-700">A / D</span>
-                    <span className="text-[12px] text-neutral-400">Steer at Junctions</span>
+                    <span className="text-[12px] text-neutral-600">Steer at Junctions</span>
                   </div>
                 </div>
               </div>
@@ -118,11 +155,19 @@ export default function WorkspacePage() {
                 className="w-full rounded-2xl bg-neutral-900 py-4 text-[15px] font-bold text-white transition-all hover:bg-neutral-800">
                 {progress.percent > 0 ? "Resume Training" : "Initialize Engine"}
               </button>
-              <button
-                onClick={handleDelete}
-                className="flex w-full items-center justify-center gap-2 rounded-xl py-2 text-[13px] text-neutral-400 transition-colors hover:bg-red-50 hover:text-red-500">
-                <Trash2 size={14} /> Delete Notebook
-              </button>
+              {isOwner ? (
+                <button
+                  onClick={handleDelete}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl py-2 text-[13px] text-neutral-600 transition-colors hover:bg-red-50 hover:text-red-500">
+                  <Trash2 size={14} /> Delete Notebook
+                </button>
+              ) : (
+                <button
+                  onClick={handleClone}
+                  className="w-full rounded-xl bg-neutral-100 py-3.5 text-[14px] font-bold text-neutral-700 transition-colors hover:bg-neutral-200">
+                  Add to Workspace
+                </button>
+              )}
             </div>
           </div>
         </NotebookPage>

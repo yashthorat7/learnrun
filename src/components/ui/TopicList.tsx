@@ -22,24 +22,24 @@ export function TopicList({ topics, onStartChapter, compact }: Props) {
         return (
           <div
             key={topic.title}
-            className="overflow-hidden rounded-2xl border border-neutral-100 transition-all hover:border-neutral-200">
+            className="overflow-hidden rounded-2xl border border-neutral-300 transition-all hover:border-neutral-400">
             <button
               onClick={() => setActive(active === i ? null : i)}
               className="flex w-full items-center justify-between px-4 py-4 text-left transition-colors duration-200 hover:bg-neutral-50/50">
               <div className="flex min-w-0 flex-1 items-center gap-3 pr-4">
                 <div
-                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${topicDone ? "border-neutral-300 bg-neutral-50" : "border-neutral-100"}`}>
-                  {topicDone && <Check size={10} className="text-neutral-400" />}
+                  className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${topicDone ? "border-neutral-500 bg-neutral-100" : "border-neutral-300"}`}>
+                  {topicDone && <Check size={10} className="text-neutral-700" />}
                 </div>
                 <span
-                  className={`truncate text-[15px] font-bold ${topicDone ? "text-neutral-300 line-through" : "text-neutral-700"}`}>
+                  className={`truncate text-[15px] font-bold ${topicDone ? "text-neutral-500 line-through" : "text-neutral-700"}`}>
                   {topic.title}
                 </span>
               </div>
               <ChevronDown
                 size={16}
                 strokeWidth={1.5}
-                className={`shrink-0 text-neutral-300 transition-transform duration-200 ${active === i ? "rotate-180" : ""}`}
+                className={`shrink-0 text-neutral-500 transition-transform duration-200 ${active === i ? "rotate-180" : ""}`}
               />
             </button>
             <div
@@ -50,10 +50,10 @@ export function TopicList({ topics, onStartChapter, compact }: Props) {
                   return (
                     <li key={sub} className="flex items-center gap-3 text-[14px]">
                       <div
-                        className={`h-3 w-3 shrink-0 rounded-sm border ${isDone ? "border-neutral-200 bg-neutral-50" : "border-neutral-100"}`}>
-                        {isDone && <Check size={8} className="text-neutral-300" />}
+                        className={`h-3 w-3 shrink-0 rounded-sm border ${isDone ? "border-neutral-400 bg-neutral-100" : "border-neutral-300"}`}>
+                        {isDone && <Check size={8} className="text-neutral-500" />}
                       </div>
-                      <span className={`truncate ${isDone ? "text-neutral-300 line-through" : "text-neutral-400"}`}>
+                      <span className={`truncate ${isDone ? "text-neutral-500 line-through" : "text-neutral-600"}`}>
                         {sub}
                       </span>
                     </li>
@@ -64,7 +64,7 @@ export function TopicList({ topics, onStartChapter, compact }: Props) {
                 <div className="px-4 pb-4">
                   <button
                     onClick={() => onStartChapter(i)}
-                    className="w-full rounded-xl border border-neutral-100 py-2.5 text-[14px] font-bold text-neutral-500 transition-all hover:border-neutral-900 hover:bg-neutral-900 hover:text-white">
+                    className="w-full rounded-xl border border-neutral-300 py-2.5 text-[14px] font-bold text-neutral-700 transition-all hover:border-neutral-900 hover:bg-neutral-900 hover:text-white">
                     Start Chapter
                   </button>
                 </div>

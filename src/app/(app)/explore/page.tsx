@@ -1,9 +1,9 @@
 "use client";
 import { useState, useEffect } from "react";
 import { useNotebooks } from "@/providers/store-provider";
-import { SearchBar } from "@/components/explore/search-bar";
-import { NotebookCard } from "@/components/explore/notebook-card";
-import { Pagination } from "@/components/explore/pagination";
+import { SearchBar } from "@/components/explore/SearchBar";
+import { NotebookCard } from "@/components/explore/NotebookCard";
+import { Pagination } from "@/components/explore/Pagination";
 import { SkeletonCard } from "@/components/ui";
 import { GAMES } from "@/lib/constants/games";
 import { PublicNotebook } from "@/lib/types";

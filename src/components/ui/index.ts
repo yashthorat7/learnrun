@@ -1,8 +1,8 @@
-export { Card } from "./card";
-export { Modal } from "./modal";
-export { Tooltip } from "./tooltip";
-export { ToastProvider, useToast } from "./toast";
-export { ContextMenuProvider, useContextMenu } from "./context-menu";
-export { SkeletonCard, SkeletonNavItem } from "./skeleton";
-export { Notebook, NotebookPage } from "./notebook";
-export { TopicList } from "./topic-list";
+export { Card } from "./Card";
+export { Modal } from "./Modal";
+export { Tooltip } from "./Tooltip";
+export { ToastProvider, useToast } from "./Toast";
+export { ContextMenuProvider, useContextMenu } from "./ContextMenu";
+export { SkeletonCard, SkeletonNavItem } from "./Skeleton";
+export { Notebook, NotebookPage } from "./Notebook";
+export { TopicList } from "./TopicList";

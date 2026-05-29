@@ -1,5 +1,5 @@
-export { ThreeCanvas } from "./three-canvas";
-export { QuestionBar } from "./question-bar";
-export { FeedbackToast } from "./feedback-toast";
-export { TutorialDialog } from "./tutorial-dialog";
-export { ProgressHUD } from "./progress-hud";
+export { ThreeCanvas } from "./ThreeCanvas";
+export { QuestionBar } from "./QuestionBar";
+export { FeedbackToast } from "./FeedbackToast";
+export { TutorialDialog } from "./TutorialDialog";
+export { ProgressHUD } from "./ProgressHUD";

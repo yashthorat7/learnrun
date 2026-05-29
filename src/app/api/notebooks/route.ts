@@ -11,8 +11,10 @@ export async function GET(req: NextRequest): Promise<NextResponse<any>> {
 
   if (searchParams.get("type") === "public") {
     const q = searchParams.get("q");
+    const username = searchParams.get("username");
     let query = supabaseServer.from("notebooks").select("id, title, selected_game, is_public").eq("is_public", true);
     if (q) query = query.ilike("title", `%${q}%`);
+    if (username) query = query.ilike("user_email", `${username}@%`);
     const { data } = await query.order("created_at", { ascending: false });
     return NextResponse.json((data || []).map(toNotebookPublic));
   }

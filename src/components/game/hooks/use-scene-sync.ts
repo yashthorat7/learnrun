@@ -6,14 +6,13 @@ import { buildRoadTile, dirToRotation } from "@/lib/game/three/road";
 import { buildBuildingMesh } from "@/lib/game/three/building";
 
 export function useSceneSync(
-  sceneRef: MutableRefObject<THREE.Scene | null>,
+  scene: THREE.Scene | null,
   roadBlocks: WorldGrid,
   meshMapRef: MutableRefObject<Map<string, THREE.Object3D>>,
 ) {
   useEffect(() => {
-    const scene = sceneRef.current,
-      map = meshMapRef.current;
     if (!scene) return;
+    const map = meshMapRef.current;
     for (const [key, mesh] of map.entries()) {
       if (!roadBlocks[key]) {
         scene.remove(mesh);
@@ -57,5 +56,5 @@ export function useSceneSync(
       scene.add(mesh);
       map.set(key, mesh);
     }
-  }, [roadBlocks, sceneRef]);
+  }, [roadBlocks, scene]);
 }

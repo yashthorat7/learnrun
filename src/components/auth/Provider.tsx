@@ -1,6 +1,6 @@
 "use client";
 import { createContext, useContext, useState, ReactNode } from "react";
-import { AuthDialog } from "./dialog";
+import { AuthDialog } from "./Dialog";
 import { useUser } from "@/providers/store-provider";
 interface AuthCtx {
   openAuth: () => void;

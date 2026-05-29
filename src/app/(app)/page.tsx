@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft, RotateCcw, ArrowRight } from "lucide-react";
 import { Hero, PromptBox, PresetTags, NotebookPreview } from "@/components/home";
-import { useAuth } from "@/components/auth/provider";
+import { useAuth } from "@/components/auth/Provider";
 import { useNotebooks } from "@/providers/store-provider";
 import { useToast } from "@/components/ui";
 import { Notebook } from "@/lib/types";
@@ -124,7 +124,7 @@ export default function Home() {
       <Link
         href="https://github.com/yashthorat7"
         target="_blank"
-        className="fixed right-6 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white transition-colors duration-200 hover:bg-neutral-50">
+        className="fixed right-6 bottom-6 z-50 flex h-10 w-10 items-center justify-center rounded-xl border border-zinc-300 bg-white transition-[background-color,transform] duration-150 ease-linear hover:bg-neutral-50 active:scale-98">
         <img src="/github.svg" alt="GitHub" className="h-[18px] w-[18px] opacity-40" />
       </Link>
     </div>

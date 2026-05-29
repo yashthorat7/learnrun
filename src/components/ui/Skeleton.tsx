@@ -12,8 +12,8 @@ export function SkeletonCard() {
 export function SkeletonNavItem() {
   return (
     <div className="flex h-10 animate-pulse items-center gap-2 rounded-xl px-2">
-      <div className="h-5 w-5 shrink-0 rounded bg-neutral-100" />
-      <div className="h-3 w-20 rounded bg-neutral-100" />
+      <div className="h-6 w-6 shrink-0 rounded-xl bg-zinc-200" />
+      <div className="h-4 w-24 rounded bg-zinc-200" />
     </div>
   );
 }

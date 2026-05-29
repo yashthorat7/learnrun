@@ -1,4 +1,4 @@
-import { Modal } from "@/components/ui/modal";
+import { Modal } from "@/components/ui/Modal";
 import ReactMarkdown from "react-markdown";
 import { Loader2, Check, Trophy } from "lucide-react";
 

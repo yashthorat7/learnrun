@@ -147,14 +147,6 @@ export function useGameSession() {
           return { ...t, completed };
         });
         updateNotebook(notebook.id, { topics: updatedTopics });
-        supabase.auth.getSession().then(({ data: { session } }) => {
-          if (session)
-            fetch("/api/profile", {
-              method: "POST",
-              headers: { "Content-Type": "application/json", Authorization: `Bearer ${session.access_token}` },
-              body: JSON.stringify({ action: "finish_game" }),
-            });
-        });
       }
       const isLast = subtopicIdx + 1 >= (currChapter?.subtopics.length || 0);
       if (isLast) {
